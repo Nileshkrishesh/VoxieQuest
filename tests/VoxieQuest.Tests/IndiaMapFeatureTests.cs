@@ -42,6 +42,33 @@ public class IndiaMapFeatureTests
         }
     }
 
+    [Fact]
+    public void All36States_HaveAuthenticSvgPaths_AndHarmoniousRegionColors()
+    {
+        var states = IndiaStateRegistry.States;
+        Assert.Equal(36, states.Count);
+
+        foreach (var (code, def) in states)
+        {
+            Assert.False(string.IsNullOrWhiteSpace(def.SvgPath), $"State {code} missing SvgPath");
+            Assert.StartsWith("M", def.SvgPath.Trim());
+            Assert.True(def.SvgPath.Length >= 50, $"State {code} SvgPath is unexpectedly short ({def.SvgPath.Length} chars)");
+
+            Assert.False(string.IsNullOrWhiteSpace(def.RegionColor), $"State {code} missing RegionColor");
+            Assert.StartsWith("#", def.RegionColor);
+            Assert.Equal(7, def.RegionColor.Length);
+
+            Assert.InRange(def.LabelX, 50.0, 950.0);
+            Assert.InRange(def.LabelY, 50.0, 1020.0);
+        }
+
+        // Verify island groups (AN & LD) have organic archipelago paths
+        var an = states["AN"];
+        Assert.True(an.SvgPath.Length > 200, "Andaman & Nicobar must have rich island archipelago paths");
+        var ld = states["LD"];
+        Assert.True(ld.SvgPath.Length > 200, "Lakshadweep must have rich island archipelago paths");
+    }
+
     [Theory]
     [InlineData("PB", true)]
     [InlineData("RJ", true)]

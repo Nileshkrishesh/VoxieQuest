@@ -126,72 +126,151 @@
             <!-- SVG Map Canvas -->
             <svg viewBox="0 0 1000 1050" class="india-svg" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Interactive exploration map of India showing all states and collected landmark stickers">
                 <defs>
+                    <!-- Storybook Drop Shadow Filter for Map Elements -->
+                    <filter id="map-drop-shadow" x="-5%" y="-5%" width="120%" height="120%">
+                        <feDropShadow dx="3" dy="4" stdDeviation="0" flood-color="#1E293B" flood-opacity="0.18" />
+                    </filter>
+                    <filter id="badge-shadow" x="-20%" y="-20%" width="140%" height="140%">
+                        <feDropShadow dx="2" dy="2" stdDeviation="0" flood-color="#1E293B" flood-opacity="0.25" />
+                    </filter>
+
                     <!-- Colorblind Accessible Patterns -->
                     <pattern id="pattern-unlocked" width="10" height="10" patternUnits="userSpaceOnUse">
-                        <line x1="0" y1="10" x2="10" y2="0" stroke="#2E7D32" stroke-width="2" />
+                        <line x1="0" y1="10" x2="10" y2="0" stroke="#15803D" stroke-width="2" />
                     </pattern>
                 </defs>
 
-                <!-- Indian Ocean Backdrop -->
-                <rect width="1000" height="1050" fill="#E0F7FA" rx="20" class="ocean-backdrop" />
+                <!-- Indian Ocean Water Backdrop -->
+                <rect width="1000" height="1050" fill="#E8F6FE" rx="28" class="ocean-backdrop" />
 
-                <!-- Ambient Map Decor -->
-                <g class="map-decorations" opacity="0.6">
-                    <g><text x="80" y="100" font-size="28">☁️</text></g>
-                    <g><text x="860" y="140" font-size="24">☁️</text></g>
-                    <g><text x="110" y="760" font-size="26">⛵</text></g>
+                <!-- Storybook Nautical Waves in Arabian Sea, Bay of Bengal & Indian Ocean -->
+                <g stroke="#93C5FD" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.45" class="ocean-ripples">
+                    <!-- Arabian Sea waves -->
+                    <path d="M 90 680 Q 110 670 130 680 T 170 680" />
+                    <path d="M 70 720 Q 90 710 110 720 T 150 720" />
+                    <path d="M 100 760 Q 120 750 140 760 T 180 760" />
+                    <path d="M 80 810 Q 100 800 120 810 T 160 810" />
+
+                    <!-- Bay of Bengal waves -->
+                    <path d="M 660 690 Q 680 680 700 690 T 740 690" />
+                    <path d="M 690 730 Q 710 720 730 730 T 770 730" />
+                    <path d="M 640 770 Q 660 760 680 770 T 720 770" />
+                    <path d="M 680 820 Q 700 810 720 820 T 760 820" />
+
+                    <!-- Indian Ocean southern waves -->
+                    <path d="M 420 980 Q 440 970 460 980 T 500 980" />
+                    <path d="M 480 1010 Q 500 1000 520 1010 T 560 1010" />
+                </g>
+
+                <!-- Ocean Water Typography Labels -->
+                <g fill="#0284C7" font-size="14" font-weight="800" letter-spacing="4" opacity="0.4" text-anchor="middle" class="ocean-text-labels">
+                    <text x="120" y="650" transform="rotate(-15, 120, 650)">ARABIAN SEA</text>
+                    <text x="730" y="650" transform="rotate(15, 730, 650)">BAY OF BENGAL</text>
+                    <text x="490" y="1030">INDIAN OCEAN</text>
+                </g>
+
+                <!-- Himalayan Snowy Mountain Silhouettes (Northern Border) -->
+                <g fill="#CBD5E1" opacity="0.4" class="himalaya-peaks">
+                    <polygon points="170,120 200,80 230,120" />
+                    <polygon points="220,110 250,65 280,110" />
+                    <polygon points="270,100 300,55 330,100" />
+                    <polygon points="320,110 350,70 380,110" />
+                    <polygon points="610,340 630,310 650,340" />
+                    <polygon points="730,320 760,280 790,320" />
+                </g>
+
+                <!-- Storybook Compass Rose -->
+                <g transform="translate(95, 180)" filter="url(#badge-shadow)" class="compass-rose">
+                    <circle cx="0" cy="0" r="28" fill="#FFFDF7" stroke="#2B2D42" stroke-width="2.5" />
+                    <polygon points="0,-22 5,-4 0,0 -5,-4" fill="#EF4444" />
+                    <polygon points="0,22 5,4 0,0 -5,4" fill="#2B2D42" />
+                    <polygon points="-22,0 -4,5 0,0 -4,-5" fill="#CBD5E1" />
+                    <polygon points="22,0 4,5 0,0 4,-5" fill="#CBD5E1" />
+                    <circle cx="0" cy="0" r="3.5" fill="#2B2D42" />
+                    <text x="0" y="-25" text-anchor="middle" font-size="10" font-weight="900" fill="#EF4444">N</text>
+                </g>
+
+                <!-- Ambient Whimsical Map Decor -->
+                <g class="map-decorations" opacity="0.8">
+                    <g><text x="80" y="80" font-size="28">☁️</text></g>
+                    <g><text x="870" y="90" font-size="24">☁️</text></g>
+                    <g><text x="90" y="890" font-size="26">⛵</text></g>
                     <g><text x="880" y="660" font-size="26">🐬</text></g>
-                    <g><text x="70" y="210" font-size="13" font-weight="900" fill="#006064">NORTH ↑</text></g>
                 </g>
 
                 <!-- Render 36 Indian States and Union Territories -->
-                @foreach (var (code, def) in IndiaStateRegistry.States)
-                {
-                    var isSelected = string.Equals(selectedStateCode, code, StringComparison.OrdinalIgnoreCase);
-                    var isUnlocked = Passport.UnlockedStateCodes.Contains(code);
-                    var fill = isSelected ? "#FFE082" : (isUnlocked ? "#C8E6C9" : "#FFF9C4");
+                <g id="states-layer" stroke="#2B2D42" stroke-linejoin="round" stroke-linecap="round" filter="url(#map-drop-shadow)">
+                    @foreach (var (code, def) in IndiaStateRegistry.States)
+                    {
+                        var isSelected = string.Equals(selectedStateCode, code, StringComparison.OrdinalIgnoreCase);
+                        var isUnlocked = Passport.UnlockedStateCodes.Contains(code);
+                        var baseColor = string.IsNullOrEmpty(def.RegionColor) ? "#FEF08A" : def.RegionColor;
+                        var fill = isSelected ? "#FFE082" : (isUnlocked ? "#BBF7D0" : baseColor);
+                        var isSmallUt = code is "CH" or "DL" or "GA" or "DH" or "PY" or "SK";
 
-                    <g class="state-group @(isSelected ? "state-selected" : "") @(isUnlocked ? "state-unlocked" : "")"
-                       tabindex="0"
-                       role="button"
-                       aria-label="@($"{def.Name}: {def.LandmarkName} sticker {(isUnlocked ? "collected" : "locked")}")"
-                       @onclick="() => SelectState(code)"
-                       @onkeydown="(e) => HandleStateKeyDown(e, code)">
+                        <g class="state-group @(isSelected ? "state-selected" : "") @(isUnlocked ? "state-unlocked" : "")"
+                           tabindex="0"
+                           role="button"
+                           aria-label="@($"{def.Name}: {def.LandmarkName} sticker {(isUnlocked ? "collected" : "locked")}")"
+                           @onclick="() => SelectState(code)"
+                           @onkeydown="(e) => HandleStateKeyDown(e, code)"
+                           @onmouseenter="() => HoverState(code)"
+                           @onmouseleave="() => HoverState(null)">
 
-                        <!-- State Boundary Polygon -->
-                        <path d="@def.SvgPath"
-                              fill="@fill"
-                              stroke="#2C3E50"
-                              stroke-width="@(isSelected ? "4.5" : "2.5")"
-                              stroke-linejoin="round"
-                              class="state-shape" />
+                            <!-- State Boundary Polygon / Archipelagos -->
+                            <path d="@def.SvgPath"
+                                  fill="@fill"
+                                  stroke="@(isSelected ? "#F59E0B" : "#2B2D42")"
+                                  stroke-width="@(isSelected ? "4.5" : "2.6")"
+                                  class="state-shape" />
 
-                        @if (AccessibilityService.IsColorblindMode && isUnlocked)
-                        {
-                            <path d="@def.SvgPath" fill="url(#pattern-unlocked)" opacity="0.35" pointer-events="none" />
-                        }
+                            @if (AccessibilityService.IsColorblindMode && isUnlocked)
+                            {
+                                <path d="@def.SvgPath" fill="url(#pattern-unlocked)" opacity="0.35" pointer-events="none" />
+                            }
 
-                        <!-- State Code Label -->
-                        <g>
-                            <text x="@def.LabelX" y="@(isUnlocked ? def.LabelY + 12 : def.LabelY)"
-                                  text-anchor="middle"
-                                  font-size="12"
-                                  font-weight="900"
-                                  fill="#1A252F"
-                                  class="state-label">
-                                @(code)
-                            </text>
+                            <!-- State Code Label -->
+                            @if (isSmallUt)
+                            {
+                                <!-- Small UTs get a high-contrast white rounded mini-pill for effortless tapping -->
+                                <g class="small-ut-pill" transform="translate(@def.LabelX, @def.LabelY)">
+                                    <rect x="-14" y="-10" width="28" height="17" rx="6"
+                                          fill="#FFFFFF" stroke="#2B2D42" stroke-width="1.8" filter="url(#badge-shadow)" />
+                                    <text x="0" y="2.5"
+                                          text-anchor="middle"
+                                          font-size="10"
+                                          font-weight="900"
+                                          fill="#1E293B"
+                                          class="state-label">
+                                        @(code)
+                                    </text>
+                                </g>
+                            }
+                            else
+                            {
+                                <g>
+                                    <text x="@def.LabelX" y="@(isUnlocked ? def.LabelY + 12 : def.LabelY + 4)"
+                                          text-anchor="middle"
+                                          font-size="11.5"
+                                          font-weight="900"
+                                          fill="#1E293B"
+                                          class="state-label">
+                                        @(code)
+                                    </text>
+                                </g>
+                            }
+
+                            <!-- Unlocked Landmark Sticker Icon on Map! -->
+                            @if (isUnlocked)
+                            {
+                                <g transform="translate(@(def.LabelX), @(def.LabelY - 5))" class="map-sticker-icon">
+                                    <circle r="12" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.6" filter="url(#badge-shadow)" />
+                                    <text text-anchor="middle" dominant-baseline="central" font-size="15">@def.LandmarkIcon</text>
+                                </g>
+                            }
                         </g>
-
-                        <!-- Unlocked Landmark Sticker Icon on Map! -->
-                        @if (isUnlocked)
-                        {
-                            <g transform="translate(@(def.LabelX - 10), @(def.LabelY - 10))" class="map-sticker-icon">
-                                <text font-size="20">@def.LandmarkIcon</text>
-                            </g>
-                        }
-                    </g>
-                }
+                    }
+                </g>
             </svg>
         </div>
     }
@@ -526,11 +605,11 @@
         width: 100%;
         max-width: 880px;
         margin: 0 auto;
-        background: #E0F7FA;
-        border: 3px solid #2C3E50;
-        border-radius: 24px;
+        background: #E8F6FE;
+        border: 4px solid #2B2D42;
+        border-radius: 28px;
         overflow: hidden;
-        box-shadow: inset 0 0 12px rgba(0, 96, 100, 0.15);
+        box-shadow: inset 0 0 16px rgba(2, 132, 199, 0.12), 0 6px 0 #2B2D42;
     }
 
     .india-svg {
@@ -545,18 +624,35 @@
     }
 
     .state-shape {
-        transition: fill 0.2s ease, stroke-width 0.2s ease, filter 0.2s ease;
+        transition: fill 0.25s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.2s ease, stroke-width 0.2s ease, filter 0.2s ease;
     }
 
     .state-group:hover .state-shape,
     .state-group:focus-visible .state-shape {
-        filter: drop-shadow(0 0 6px rgba(255, 179, 0, 0.8));
-        stroke-width: 4px;
+        filter: brightness(1.08) drop-shadow(0 0 8px rgba(245, 158, 11, 0.7));
+        stroke: #F59E0B;
+        stroke-width: 3.8px;
+    }
+
+    .state-selected .state-shape {
+        stroke: #EA580C !important;
+        stroke-width: 4.5px !important;
+        filter: drop-shadow(0 0 10px rgba(234, 88, 12, 0.8)) !important;
+    }
+
+    .small-ut-pill {
+        cursor: pointer;
+        transition: transform 0.15s ease;
+    }
+
+    .state-group:hover .small-ut-pill {
+        transform: scale(1.15);
     }
 
     .state-label {
         pointer-events: none;
         user-select: none;
+        font-family: inherit;
     }
 
     .map-sticker-icon {
@@ -567,6 +663,11 @@
     @@keyframes stickerWiggle {
         0%, 100% { transform: translateY(0); }
         50% { transform: translateY(-3px); }
+    }
+
+    .ocean-text-labels text {
+        user-select: none;
+        pointer-events: none;
     }
 
     .mascot-companion {
@@ -725,8 +826,8 @@
         border-radius: 6px;
     }
 
-    .swatch-unlocked { background: #C8E6C9; }
-    .swatch-locked { background: #FFF9C4; }
+    .swatch-unlocked { background: #BBF7D0; }
+    .swatch-locked { background: linear-gradient(135deg, #FEF08A 0%, #FED7AA 50%, #A7F3D0 100%); }
     .swatch-selected { background: #FFE082; }
 </style>
 
@@ -772,6 +873,22 @@
         }
 
         TriggerMascotWave();
+    }
+
+    private void HoverState(string? code)
+    {
+        if (!string.IsNullOrEmpty(code) && code != selectedStateCode)
+        {
+            var hoveredState = IndiaMapService.GetStateDetails(code);
+            if (hoveredState != null)
+            {
+                mascotSpeechText = $"Tap to explore {hoveredState.Name}! {hoveredState.LandmarkIcon} {hoveredState.LandmarkName}";
+            }
+        }
+        else if (string.IsNullOrEmpty(code) && selectedState != null && !showCelebration)
+        {
+            mascotSpeechText = $"Welcome to {selectedState.Name}! {selectedState.LandmarkIcon} {selectedState.LandmarkName}";
+        }
     }
 
     private void HandleStateKeyDown(KeyboardEventArgs e, string code)
