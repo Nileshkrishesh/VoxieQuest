@@ -88,6 +88,69 @@ public class PlatformAndClassroomTests
     }
 
     [Fact]
+    public void ClassroomService_ReturnsAllTwelveGamesWithCurriculumMetadata()
+    {
+        var service = new ClassroomService();
+        var games = service.GetAllGames();
+
+        Assert.Equal(12, games.Count);
+        Assert.Contains(games, g => g.Id == "letter-rocket");
+        Assert.Contains(games, g => g.Id == "number-jump");
+        Assert.Contains(games, g => g.Id == "color-splash");
+        Assert.Contains(games, g => g.Id == "animal-safari");
+        Assert.Contains(games, g => g.Id == "word-builder");
+        Assert.Contains(games, g => g.Id == "acorn-orchard");
+        Assert.Contains(games, g => g.Id == "beacon-bridge");
+        Assert.Contains(games, g => g.Id == "tumble-scale");
+        Assert.Contains(games, g => g.Id == "gearwork-maze");
+        Assert.Contains(games, g => g.Id == "hydrocity");
+        Assert.Contains(games, g => g.Id == "fable-weaver");
+        Assert.Contains(games, g => g.Id == "mood-garden");
+
+        foreach (var game in games)
+        {
+            Assert.False(string.IsNullOrWhiteSpace(game.Title));
+            Assert.False(string.IsNullOrWhiteSpace(game.ScenarioName));
+            Assert.False(string.IsNullOrWhiteSpace(game.Description));
+            Assert.False(string.IsNullOrWhiteSpace(game.DomainCategory));
+        }
+    }
+
+    [Fact]
+    public async Task ClassroomService_TracksLiveRoundAnswerSpeedAndFinalTopThreePodium()
+    {
+        var service = new ClassroomService();
+        var room = await service.CreateRoomAsync("letter-rocket", "Letter Rocket", "Phonics Blast", "Test Notes");
+        Assert.NotNull(room);
+        Assert.NotEmpty(room.CurrentRoundFastestAnswers);
+        Assert.Equal(1, room.CurrentRoundFastestAnswers[0].RankOrder);
+        Assert.Equal(2, room.CurrentRoundFastestAnswers[1].RankOrder);
+        Assert.Equal(3, room.CurrentRoundFastestAnswers[2].RankOrder);
+
+        // Advance round
+        var advanced = await service.RecordRoundAnswerOrderAsync(room.RoomCode);
+        Assert.NotNull(advanced);
+        Assert.Equal(2, advanced.CurrentQuestionRound);
+        Assert.NotEmpty(advanced.CurrentRoundFastestAnswers);
+
+        // Finish session
+        var finished = await service.FinishSessionAsync(room.RoomCode);
+        Assert.NotNull(finished);
+        Assert.True(finished.IsSessionFinished);
+        Assert.True(finished.FinalTopStations.Count >= 3);
+
+        var top1 = finished.FinalTopStations.First(s => s.Rank == 1);
+        var top2 = finished.FinalTopStations.First(s => s.Rank == 2);
+        var top3 = finished.FinalTopStations.First(s => s.Rank == 3);
+
+        Assert.Equal("Brave Fox 89", top1.StationName);
+        Assert.Equal("Curious Tiger 72", top2.StationName);
+        Assert.Equal("Swift Otter 14", top3.StationName);
+        Assert.True(top1.Score >= top2.Score);
+        Assert.True(top2.Score >= top3.Score);
+    }
+
+    [Fact]
     public void ChildProfile_RecordsSessionAndNourishesGarden()
     {
         var profile = new ChildProfile

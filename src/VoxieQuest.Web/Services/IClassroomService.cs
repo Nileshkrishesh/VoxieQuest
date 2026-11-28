@@ -36,4 +36,19 @@ public interface IClassroomService
     /// Generates post-session group discussion debrief cards for the teacher.
     /// </summary>
     IReadOnlyList<string> GetDiscussionCards(string gameId);
+
+    /// <summary>
+    /// Gets all 12 available games in Voxie Quest with classroom curriculum metadata.
+    /// </summary>
+    IReadOnlyList<ClassroomGameCatalogItem> GetAllGames();
+
+    /// <summary>
+    /// Generates / simulates the speed order of student answers for the current round (1st, 2nd, 3rd to answer correctly).
+    /// </summary>
+    Task<ClassroomRoom?> RecordRoundAnswerOrderAsync(string roomCode);
+
+    /// <summary>
+    /// Concludes the active classroom session and computes the final Top 3 winners podium.
+    /// </summary>
+    Task<ClassroomRoom?> FinishSessionAsync(string roomCode);
 }

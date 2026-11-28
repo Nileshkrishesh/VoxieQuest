@@ -245,9 +245,57 @@ public class ClassroomRoom
     public DateTime ExpiresAtUtc { get; set; } = DateTime.UtcNow.AddMinutes(60);
     public List<string> ConnectedStations { get; set; } = new();
     public string TeacherNotes { get; set; } = "Pair students up to rotate prisms and align beacons.";
+    public bool IsSessionFinished { get; set; } = false;
+    public int CurrentQuestionRound { get; set; } = 1;
+    public int TotalQuestionRounds { get; set; } = 5;
+
+    public List<ClassroomAnswerOrderEntry> CurrentRoundFastestAnswers { get; set; } = new();
+    public List<ClassroomStationResult> FinalTopStations { get; set; } = new();
 
     [JsonIgnore]
     public bool IsExpired => DateTime.UtcNow > ExpiresAtUtc;
+}
+
+/// <summary>
+/// Live response order for answering a question (1st, 2nd, 3rd to answer correctly).
+/// </summary>
+public class ClassroomAnswerOrderEntry
+{
+    public int RankOrder { get; set; } = 1; // 1 = 1st, 2 = 2nd, 3 = 3rd
+    public string StationName { get; set; } = string.Empty;
+    public string AvatarEmoji { get; set; } = "🦊";
+    public string ResponseTime { get; set; } = "1.6s";
+    public bool IsCorrect { get; set; } = true;
+    public string StarBadge { get; set; } = "⭐⭐⭐";
+}
+
+/// <summary>
+/// Final student / station leaderboard rank and superlative award.
+/// </summary>
+public class ClassroomStationResult
+{
+    public int Rank { get; set; } = 1; // 1 = 1st, 2 = 2nd, 3 = 3rd
+    public string StationName { get; set; } = string.Empty;
+    public string AvatarEmoji { get; set; } = "🦊";
+    public int Score { get; set; } = 100;
+    public int CorrectAnswersCount { get; set; } = 5;
+    public string AverageSpeed { get; set; } = "1.8s";
+    public string SuperlativeBadge { get; set; } = "Speed Champion";
+}
+
+/// <summary>
+/// Catalog entry for all 12 games available to teachers for classroom adventures.
+/// </summary>
+public class ClassroomGameCatalogItem
+{
+    public string Id { get; set; } = string.Empty;
+    public string Title { get; set; } = string.Empty;
+    public string IconEmoji { get; set; } = "🎮";
+    public string DomainCategory { get; set; } = "Academic";
+    public string ScenarioName { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public string ColorAccentHex { get; set; } = "#38BDF8";
+    public int RecommendedRounds { get; set; } = 5;
 }
 
 /// <summary>

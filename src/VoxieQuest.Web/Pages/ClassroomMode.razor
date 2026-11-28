@@ -11,10 +11,10 @@
             <div class="hero-title-group">
                 <div class="hero-icon-title">
                     <HouseIcon Size="40" RoofColor="#5BC0EB" WallColor="#FFF8E7" DoorColor="#FFC93C" />
-                    <h2 class="hero-main-title">Classroom Adventure</h2>
+                    <h2 class="hero-main-title">Classroom Adventure Hub</h2>
                 </div>
                 <p class="hero-description">
-                    Play together with your class! Safe, private fun with zero passwords and zero emails.
+                    Play together with your class! Safe, private co-op learning with zero passwords and zero emails.
                 </p>
             </div>
             <a href="" class="pill hero-back-pill" title="Return to home">
@@ -73,14 +73,14 @@
                     <span>Teacher Station &amp; Room Creator</span>
                 </h3>
                 <p class="teacher-subtitle">
-                    Start a class adventure! Code stays active while your class is playing.
+                    Select from all 12 learning games below and start an adventure for your classroom!
                 </p>
             </div>
 
             @if (activeTeacherRoom == null)
             {
                 <BouncyButton Variant="BouncyButton.ButtonVariant.Mint" 
-                              Text="Start Class Adventure" 
+                              Text="@($"Start Quest: {selectedGameTitle}")" 
                               OnClick="CreateNewClassroomPod">
                     <IconTemplate><StarIcon Size="22" FillColor="#FFC93C" /></IconTemplate>
                 </BouncyButton>
@@ -97,15 +97,196 @@
                 </div>
 
                 <div class="pod-meta-info">
-                    <div><strong>Today's Adventure:</strong> @activeTeacherRoom.ScenarioName</div>
                     <div><strong>Game:</strong> @activeTeacherRoom.TargetGameTitle</div>
-                    <div><strong>Teams Playing:</strong> @activeTeacherRoom.ConnectedStations.Count Teams</div>
+                    <div><strong>Curriculum Focus:</strong> @activeTeacherRoom.ScenarioName</div>
+                    <div><strong>Active Student Stations:</strong> @activeTeacherRoom.ConnectedStations.Count Teams</div>
                 </div>
 
-                <button class="pill close-pod-btn" type="button" @onclick="CloseActivePod">
-                    <span>Finish Class Session ✕</span>
-                </button>
+                <div class="pod-actions-row">
+                    @if (!activeTeacherRoom.IsSessionFinished)
+                    {
+                        <button class="pill finish-btn" type="button" @onclick="FinishSession">
+                            <span>Finish Session &amp; View Winners 🏆</span>
+                        </button>
+                    }
+                    <button class="pill close-pod-btn" type="button" @onclick="CloseActivePod">
+                        <span>Close Room ✕</span>
+                    </button>
+                </div>
             </div>
+
+            @if (!activeTeacherRoom.IsSessionFinished)
+            {
+                <!-- Live Round Speed Leaderboard (1st, 2nd, 3rd to Answer Correctly) -->
+                <div class="live-speed-section storybook-card">
+                    <div class="speed-header-row">
+                        <div class="round-tracker-badge">
+                            <span class="round-dot animate-pulse"></span>
+                            <span class="round-label">ROUND @activeTeacherRoom.CurrentQuestionRound OF @activeTeacherRoom.TotalQuestionRounds</span>
+                        </div>
+                        <div class="speed-title-wrap">
+                            <h4 class="speed-title">⚡ Live Round Speed: First 3 Correct Answers</h4>
+                            <span class="speed-subtitle">Tracks which student stations answered correctly first in this round</span>
+                        </div>
+                        <div class="speed-action-wrap">
+                            <BouncyButton Variant="BouncyButton.ButtonVariant.Yellow"
+                                          Text="@(activeTeacherRoom.CurrentQuestionRound < activeTeacherRoom.TotalQuestionRounds ? "Next Question Round ➡️" : "Conclude & See Podium 🏆")"
+                                          OnClick="AdvanceRound">
+                                <IconTemplate><NextIcon Size="20" /></IconTemplate>
+                            </BouncyButton>
+                        </div>
+                    </div>
+
+                    <!-- Top 3 Live Answers Grid -->
+                    <div class="speed-cards-grid">
+                        @foreach (var entry in activeTeacherRoom.CurrentRoundFastestAnswers.OrderBy(a => a.RankOrder).Take(3))
+                        {
+                            <div class="speed-card rank-@entry.RankOrder">
+                                <div class="rank-badge-col">
+                                    @if (entry.RankOrder == 1)
+                                    {
+                                        <div class="medal-circle gold">🥇 1st Place</div>
+                                    }
+                                    else if (entry.RankOrder == 2)
+                                    {
+                                        <div class="medal-circle silver">🥈 2nd Place</div>
+                                    }
+                                    else if (entry.RankOrder == 3)
+                                    {
+                                        <div class="medal-circle bronze">🥉 3rd Place</div>
+                                    }
+                                </div>
+                                <div class="entry-avatar">@entry.AvatarEmoji</div>
+                                <div class="entry-info">
+                                    <div class="entry-name-row">
+                                        <span class="entry-name">@entry.StationName</span>
+                                        <span class="correct-tag">✓ Correct</span>
+                                    </div>
+                                    <div class="entry-stats">
+                                        <span class="speed-time">⚡ Speed: @entry.ResponseTime</span>
+                                    </div>
+                                </div>
+                                <div class="entry-badge-pill">@entry.StarBadge</div>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Other Connected Stations Status Strip -->
+                    @if (activeTeacherRoom.CurrentRoundFastestAnswers.Count > 3)
+                    {
+                        <div class="other-answers-strip">
+                            <span class="other-label">Also Responded Correctly:</span>
+                            @foreach (var other in activeTeacherRoom.CurrentRoundFastestAnswers.Skip(3))
+                            {
+                                <div class="other-pill">
+                                    <span>@other.AvatarEmoji @other.StationName</span>
+                                    <span class="other-time">(@other.ResponseTime)</span>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <!-- Final Best 3 Winners Podium -->
+                <div class="podium-section storybook-card">
+                    <div class="podium-header">
+                        <div class="podium-trophy-icon">🏆</div>
+                        <h3 class="podium-main-heading">Classroom Quest Complete!</h3>
+                        <p class="podium-subheading">Celebrating today's Top 3 winning teams and class superlative awards!</p>
+                    </div>
+
+                    <!-- 3-Pedestal Storybook Arena (Order: 2nd on Left, 1st in Center Highest, 3rd on Right) -->
+                    <div class="podium-arena">
+                        @if (activeTeacherRoom.FinalTopStations.Count >= 3)
+                        {
+                            var first = activeTeacherRoom.FinalTopStations.FirstOrDefault(s => s.Rank == 1);
+                            var second = activeTeacherRoom.FinalTopStations.FirstOrDefault(s => s.Rank == 2);
+                            var third = activeTeacherRoom.FinalTopStations.FirstOrDefault(s => s.Rank == 3);
+
+                            <!-- 2nd Place Pedestal (Silver) -->
+                            @if (second != null)
+                            {
+                                <div class="podium-column column-second">
+                                    <div class="winner-avatar-wrap silver-glow">
+                                        <span class="winner-avatar">@second.AvatarEmoji</span>
+                                        <span class="medal-tag silver">🥈 2nd</span>
+                                    </div>
+                                    <div class="winner-name">@second.StationName</div>
+                                    <div class="winner-score-pill">@second.Score pts</div>
+                                    <div class="winner-award">@second.SuperlativeBadge</div>
+                                    <div class="pedestal-block silver-pedestal">
+                                        <span class="pedestal-num">2</span>
+                                    </div>
+                                </div>
+                            }
+
+                            <!-- 1st Place Pedestal (Gold - Highest) -->
+                            @if (first != null)
+                            {
+                                <div class="podium-column column-first">
+                                    <div class="winner-crown">👑</div>
+                                    <div class="winner-avatar-wrap gold-glow">
+                                        <span class="winner-avatar">@first.AvatarEmoji</span>
+                                        <span class="medal-tag gold">🥇 1st Place</span>
+                                    </div>
+                                    <div class="winner-name champion-name">@first.StationName</div>
+                                    <div class="winner-score-pill gold-score">@first.Score pts</div>
+                                    <div class="winner-award champion-award">@first.SuperlativeBadge</div>
+                                    <div class="pedestal-block gold-pedestal">
+                                        <span class="pedestal-num">1</span>
+                                    </div>
+                                </div>
+                            }
+
+                            <!-- 3rd Place Pedestal (Bronze) -->
+                            @if (third != null)
+                            {
+                                <div class="podium-column column-third">
+                                    <div class="winner-avatar-wrap bronze-glow">
+                                        <span class="winner-avatar">@third.AvatarEmoji</span>
+                                        <span class="medal-tag bronze">🥉 3rd</span>
+                                    </div>
+                                    <div class="winner-name">@third.StationName</div>
+                                    <div class="winner-score-pill">@third.Score pts</div>
+                                    <div class="winner-award">@third.SuperlativeBadge</div>
+                                    <div class="pedestal-block bronze-pedestal">
+                                        <span class="pedestal-num">3</span>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+
+                    <!-- Honorable Mentions Bar -->
+                    @if (activeTeacherRoom.FinalTopStations.Count > 3)
+                    {
+                        <div class="honorable-mentions-box">
+                            <h5 class="honorable-title">🌟 Class Team Spirit &amp; Growth Accolades</h5>
+                            <div class="honorable-chips-row">
+                                @foreach (var mention in activeTeacherRoom.FinalTopStations.Skip(3))
+                                {
+                                    <div class="mention-chip">
+                                        <span class="mention-avatar">@mention.AvatarEmoji</span>
+                                        <span class="mention-name">@mention.StationName</span>
+                                        <span class="mention-badge">@mention.SuperlativeBadge</span>
+                                        <span class="mention-score">(@mention.Score pts)</span>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <div class="podium-reset-row">
+                        <BouncyButton Variant="BouncyButton.ButtonVariant.Mint"
+                                      Text="Start a New Classroom Adventure"
+                                      OnClick="ResetToCatalog">
+                            <IconTemplate><StarIcon Size="22" FillColor="#FFC93C" /></IconTemplate>
+                        </BouncyButton>
+                    </div>
+                </div>
+            }
 
             <!-- Group Debrief Discussion Cards -->
             <div class="debrief-section">
@@ -126,33 +307,94 @@
         }
         else
         {
-            <!-- Scenario Selector Guide -->
-            <div class="scenario-selector-grid">
-                <div class="scenario-card storybook-card" @onclick='() => SetSelectedScenario("beacon-bridge", "Team Light Quest", "Optics & Light Refraction")'>
-                    <div class="scenario-icon-box">
-                        <BeaconIcon Size="44" />
-                    </div>
-                    <h4 class="scenario-title">Team Light Quest</h4>
-                    <p class="scenario-desc">Physics &amp; Teamwork: 2-player light mirrors guiding ships safely home.</p>
+            <!-- All 12 Games Curriculum Selector -->
+            <div class="catalog-section">
+                <!-- Category Filter Pills -->
+                <div class="catalog-filter-bar">
+                    <button class="pill filter-pill @(activeCategoryFilter == "All" ? "filter-active" : "")" 
+                            type="button" 
+                            @onclick='() => SetCategoryFilter("All")'>
+                        🌟 All Quests (12)
+                    </button>
+                    <button class="pill filter-pill @(activeCategoryFilter == "Academic" ? "filter-active" : "")" 
+                            type="button" 
+                            @onclick='() => SetCategoryFilter("Academic")'>
+                        📚 Academic &amp; Phonics
+                    </button>
+                    <button class="pill filter-pill @(activeCategoryFilter == "STEM" ? "filter-active" : "")" 
+                            type="button" 
+                            @onclick='() => SetCategoryFilter("STEM")'>
+                        🔬 STEM &amp; Science
+                    </button>
+                    <button class="pill filter-pill @(activeCategoryFilter == "Social-Emotional" ? "filter-active" : "")" 
+                            type="button" 
+                            @onclick='() => SetCategoryFilter("Social-Emotional")'>
+                        🪷 Social-Emotional
+                    </button>
+                    <button class="pill filter-pill @(activeCategoryFilter == "Creativity" ? "filter-active" : "")" 
+                            type="button" 
+                            @onclick='() => SetCategoryFilter("Creativity")'>
+                        🎨 Creativity &amp; Memory
+                    </button>
                 </div>
 
-                <div class="scenario-card storybook-card" @onclick='() => SetSelectedScenario("tumble-scale", "Island Balance", "Mathematical Lever Torque & Fractions")'>
-                    <div class="scenario-icon-box">
-                        <ScaleIcon Size="44" />
-                    </div>
-                    <h4 class="scenario-title">Island Balance</h4>
-                    <p class="scenario-desc">Maths &amp; Balance: Coconut and fruit weights on a friendly island seesaw.</p>
+                <!-- 12 Games Storybook Grid -->
+                <div class="all-games-grid">
+                    @foreach (var game in FilteredGames)
+                    {
+                        bool isSelected = selectedGameId == game.Id;
+                        <div class="game-select-card @(isSelected ? "game-card-selected" : "")"
+                             @onclick="() => SelectGame(game)">
+                            <div class="card-top-row">
+                                <span class="game-icon-circle" style="background: @game.ColorAccentHex;">
+                                    @game.IconEmoji
+                                </span>
+                                <span class="domain-badge">@game.DomainCategory</span>
+                            </div>
+
+                            <h4 class="game-card-title">@game.Title</h4>
+                            <div class="scenario-label">🎯 @game.ScenarioName</div>
+                            <p class="game-card-desc">@game.Description</p>
+
+                            <div class="card-footer-row">
+                                <span class="rounds-tag">⏱️ @game.RecommendedRounds Rounds</span>
+                                @if (isSelected)
+                                {
+                                    <span class="selected-pill">✓ Selected</span>
+                                }
+                                else
+                                {
+                                    <span class="select-hint">Tap to Choose</span>
+                                }
+                            </div>
+                        </div>
+                    }
                 </div>
 
-                <div class="scenario-card storybook-card" @onclick='() => SetSelectedScenario("mood-garden", "Mood Garden Sanctuary", "Emotional Self-Regulation & Breath Pacing")'>
-                    <div class="scenario-icon-box">
-                        <LotusIcon Size="44" />
+                <!-- Active Game Summary & Start Banner -->
+                <div class="ready-banner storybook-card">
+                    <div class="ready-info">
+                        <span class="ready-badge">Selected Quest</span>
+                        <h4 class="ready-title">@selectedGameTitle</h4>
+                        <p class="ready-desc">@selectedScenario</p>
                     </div>
-                    <h4 class="scenario-title">Mood Garden Sanctuary</h4>
-                    <p class="scenario-desc">Social-Emotional: Gentle calm breathing and warm sunshine for baby animals.</p>
+                    <BouncyButton Variant="BouncyButton.ButtonVariant.Mint" 
+                                  Text="@($"Start Class Adventure: {selectedGameTitle}")" 
+                                  OnClick="CreateNewClassroomPod">
+                        <IconTemplate><StarIcon Size="22" FillColor="#FFC93C" /></IconTemplate>
+                    </BouncyButton>
                 </div>
             </div>
         }
+    </div>
+
+    <!-- Nilesh Gupta Footer Tag -->
+    <div class="footer-credit-wrap">
+        <div class="nilesh-credit-pill">
+            <span class="credit-star">⭐</span>
+            <span class="credit-text">Made by Nilesh Gupta</span>
+            <span class="credit-star">⭐</span>
+        </div>
     </div>
 </div>
 
@@ -161,20 +403,20 @@
         display: flex;
         flex-direction: column;
         gap: 1.5rem;
-        max-width: 960px;
+        max-width: 1040px;
         margin: 0 auto;
-        padding-bottom: 2rem;
+        padding-bottom: 2.5rem;
         width: 100%;
         box-sizing: border-box;
     }
 
     .classroom-hero-card {
-        background: var(--color-paper-light);
-        border: var(--border-storybook);
-        border-radius: var(--radius-lg);
-        box-shadow: var(--shadow-hard-md);
+        background: var(--color-paper-light, #FFF8E7);
+        border: var(--border-storybook, 4px solid #2B2D42);
+        border-radius: var(--radius-lg, 24px);
+        box-shadow: var(--shadow-hard-md, 4px 4px 0 #2B2D42);
         padding: clamp(1.2rem, 3vw, 1.8rem);
-        border-top: 8px solid var(--color-sky-blue);
+        border-top: 8px solid var(--color-sky-blue, #5BC0EB);
     }
 
     .hero-header-flex {
@@ -193,25 +435,25 @@
     }
 
     .hero-main-title {
-        font-family: var(--font-heading);
+        font-family: var(--font-heading, 'Fredoka', cursive);
         font-size: clamp(1.6rem, 3.5vw, 2.2rem);
         margin: 0;
-        color: var(--color-storybook-ink);
+        color: var(--color-storybook-ink, #2B2D42);
     }
 
     .hero-description {
-        font-family: var(--font-body);
+        font-family: var(--font-body, 'Nunito', sans-serif);
         font-size: 1.15rem;
         font-weight: 700;
         margin: 0;
-        color: var(--color-storybook-ink);
+        color: var(--color-storybook-ink, #2B2D42);
         opacity: 0.9;
     }
 
     .hero-back-pill {
         background: #FFFFFF;
-        color: var(--color-storybook-ink);
-        font-family: var(--font-heading);
+        color: var(--color-storybook-ink, #2B2D42);
+        font-family: var(--font-heading, 'Fredoka', cursive);
         font-weight: 700;
         font-size: 1rem;
         text-decoration: none;
@@ -219,19 +461,19 @@
         align-items: center;
         gap: 0.35rem;
         padding: 0.4rem 0.9rem;
-        border: var(--border-storybook);
-        border-radius: var(--radius-pill);
-        box-shadow: var(--shadow-hard-sm);
+        border: var(--border-storybook, 4px solid #2B2D42);
+        border-radius: var(--radius-pill, 9999px);
+        box-shadow: var(--shadow-hard-sm, 3px 3px 0 #2B2D42);
     }
 
     /* Student Join Card */
     .student-join-card {
         background: #FFFFFF;
-        border: var(--border-storybook);
-        border-radius: var(--radius-lg);
-        box-shadow: var(--shadow-hard-md);
+        border: var(--border-storybook, 4px solid #2B2D42);
+        border-radius: var(--radius-lg, 24px);
+        box-shadow: var(--shadow-hard-md, 4px 4px 0 #2B2D42);
         padding: clamp(1.5rem, 4vw, 2.5rem);
-        border-top: 8px solid var(--color-sunny-yellow);
+        border-top: 8px solid var(--color-sunny-yellow, #FFC93C);
     }
 
     .student-join-inner {
@@ -247,22 +489,21 @@
     }
 
     .join-heading {
-        font-family: var(--font-heading);
+        font-family: var(--font-heading, 'Fredoka', cursive);
         font-size: clamp(1.4rem, 3vw, 1.8rem);
         margin: 0 0 0.35rem 0;
-        color: var(--color-storybook-ink);
+        color: var(--color-storybook-ink, #2B2D42);
     }
 
     .join-instructions {
-        font-family: var(--font-body);
+        font-family: var(--font-body, 'Nunito', sans-serif);
         font-size: 1.15rem;
         font-weight: 700;
-        color: var(--color-storybook-ink);
+        color: var(--color-storybook-ink, #2B2D42);
         opacity: 0.85;
         margin: 0 0 1.25rem 0;
     }
 
-    /* Code Entry Form: Single Row >= 360px */
     .code-entry-row {
         display: flex;
         flex-direction: row;
@@ -278,7 +519,7 @@
         flex: 1;
         min-width: 0;
         height: 64px;
-        font-family: var(--font-heading);
+        font-family: var(--font-heading, 'Fredoka', cursive);
         font-size: 1.5rem;
         font-weight: 700;
         text-transform: uppercase;
@@ -288,14 +529,14 @@
         border: var(--border-storybook, 4px solid #2B2D42);
         border-radius: var(--radius-md, 16px);
         box-shadow: var(--shadow-hard-sm, 3px 3px 0 #2B2D42);
-        color: var(--color-storybook-ink);
+        color: var(--color-storybook-ink, #2B2D42);
         box-sizing: border-box;
         outline: none;
         transition: border-color 0.15s ease;
     }
 
     .classroom-code-input:focus {
-        border-color: var(--color-sky-blue);
+        border-color: var(--color-sky-blue, #5BC0EB);
     }
 
     .join-btn-wrap {
@@ -315,9 +556,9 @@
         margin-top: 1rem;
         background: #FEE2E2;
         border: 3px solid #DC2626;
-        border-radius: var(--radius-pill);
+        border-radius: var(--radius-pill, 9999px);
         padding: 0.45rem 1rem;
-        font-family: var(--font-body);
+        font-family: var(--font-body, 'Nunito', sans-serif);
         font-size: 1rem;
         font-weight: 700;
         color: #991B1B;
@@ -329,11 +570,11 @@
     /* Teacher Station */
     .teacher-station-card {
         background: #FFFFFF;
-        border: var(--border-storybook);
-        border-radius: var(--radius-lg);
-        box-shadow: var(--shadow-hard-md);
+        border: var(--border-storybook, 4px solid #2B2D42);
+        border-radius: var(--radius-lg, 24px);
+        box-shadow: var(--shadow-hard-md, 4px 4px 0 #2B2D42);
         padding: clamp(1.2rem, 3vw, 1.8rem);
-        border-top: 8px solid var(--color-mint);
+        border-top: 8px solid var(--color-mint, #57CC99);
     }
 
     .teacher-header-row {
@@ -346,10 +587,10 @@
     }
 
     .teacher-title {
-        font-family: var(--font-heading);
+        font-family: var(--font-heading, 'Fredoka', cursive);
         font-size: 1.4rem;
         font-weight: 700;
-        color: var(--color-storybook-ink);
+        color: var(--color-storybook-ink, #2B2D42);
         margin: 0 0 0.25rem 0;
         display: flex;
         align-items: center;
@@ -357,26 +598,221 @@
     }
 
     .teacher-subtitle {
-        font-family: var(--font-body);
+        font-family: var(--font-body, 'Nunito', sans-serif);
         font-size: 1.05rem;
         font-weight: 700;
-        color: var(--color-storybook-ink);
+        color: var(--color-storybook-ink, #2B2D42);
         opacity: 0.8;
         margin: 0;
+    }
+
+    /* Filter Bar */
+    .catalog-filter-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .filter-pill {
+        background: #F1F5F9;
+        border: 3px solid #2B2D42;
+        border-radius: var(--radius-pill, 9999px);
+        padding: 0.45rem 0.95rem;
+        font-family: var(--font-heading, 'Fredoka', cursive);
+        font-weight: 700;
+        font-size: 0.95rem;
+        color: #2B2D42;
+        cursor: pointer;
+        box-shadow: 2px 2px 0 #2B2D42;
+        transition: transform 0.1s ease, background 0.1s ease;
+    }
+
+    .filter-pill:hover {
+        transform: translateY(-2px);
+    }
+
+    .filter-active {
+        background: var(--color-sunny-yellow, #FFC93C) !important;
+        box-shadow: 3px 3px 0 #2B2D42 !important;
+    }
+
+    /* 12 Games Grid */
+    .all-games-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .game-select-card {
+        background: #FFFDF7;
+        border: 3px solid #2B2D42;
+        border-radius: var(--radius-md, 16px);
+        padding: 1rem;
+        cursor: pointer;
+        box-shadow: 3px 3px 0 #2B2D42;
+        transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .game-select-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 4px 4px 0 #2B2D42;
+    }
+
+    .game-card-selected {
+        background: #EFF6FF;
+        border: 4px solid #2563EB !important;
+        box-shadow: 4px 4px 0 #1D4ED8 !important;
+        transform: translateY(-2px);
+    }
+
+    .card-top-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.5rem;
+    }
+
+    .game-icon-circle {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        border: 2px solid #2B2D42;
+    }
+
+    .domain-badge {
+        font-family: var(--font-heading, 'Fredoka', cursive);
+        font-size: 0.8rem;
+        font-weight: 700;
+        background: #FFFFFF;
+        border: 2px solid #2B2D42;
+        border-radius: var(--radius-pill, 9999px);
+        padding: 0.2rem 0.55rem;
+        color: #2B2D42;
+    }
+
+    .game-card-title {
+        font-family: var(--font-heading, 'Fredoka', cursive);
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--color-storybook-ink, #2B2D42);
+        margin: 0 0 0.25rem 0;
+    }
+
+    .scenario-label {
+        font-family: var(--font-heading, 'Fredoka', cursive);
+        font-size: 0.85rem;
+        color: #2563EB;
+        font-weight: 700;
+        margin-bottom: 0.35rem;
+    }
+
+    .game-card-desc {
+        font-family: var(--font-body, 'Nunito', sans-serif);
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #475569;
+        margin: 0 0 0.75rem 0;
+        flex: 1;
+        line-height: 1.35;
+    }
+
+    .card-footer-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px dashed #CBD5E1;
+        padding-top: 0.5rem;
+    }
+
+    .rounds-tag {
+        font-family: var(--font-body, 'Nunito', sans-serif);
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #64748B;
+    }
+
+    .selected-pill {
+        font-family: var(--font-heading, 'Fredoka', cursive);
+        font-size: 0.85rem;
+        font-weight: 700;
+        background: #10B981;
+        color: #FFFFFF;
+        border: 2px solid #2B2D42;
+        border-radius: var(--radius-pill, 9999px);
+        padding: 0.15rem 0.55rem;
+    }
+
+    .select-hint {
+        font-family: var(--font-heading, 'Fredoka', cursive);
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #3B82F6;
+    }
+
+    /* Ready Banner */
+    .ready-banner {
+        background: #FEF9C3;
+        border: var(--border-storybook, 4px solid #2B2D42);
+        border-radius: var(--radius-lg, 24px);
+        padding: 1.25rem 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        box-shadow: var(--shadow-hard-md, 4px 4px 0 #2B2D42);
+    }
+
+    .ready-info {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .ready-badge {
+        font-family: var(--font-heading, 'Fredoka', cursive);
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #854D0E;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .ready-title {
+        font-family: var(--font-heading, 'Fredoka', cursive);
+        font-size: 1.4rem;
+        margin: 0.1rem 0;
+        color: #2B2D42;
+    }
+
+    .ready-desc {
+        font-family: var(--font-body, 'Nunito', sans-serif);
+        font-size: 1rem;
+        font-weight: 700;
+        margin: 0;
+        color: #713F12;
     }
 
     /* Active Pod Banner */
     .active-pod-banner {
         background: #DCFCE7;
-        border: var(--border-storybook);
-        border-radius: var(--radius-lg);
+        border: var(--border-storybook, 4px solid #2B2D42);
+        border-radius: var(--radius-lg, 24px);
         padding: 1.25rem;
         display: flex;
         justify-content: space-between;
         align-items: center;
         flex-wrap: wrap;
         gap: 1rem;
-        box-shadow: var(--shadow-hard-md);
+        box-shadow: var(--shadow-hard-md, 4px 4px 0 #2B2D42);
+        margin-bottom: 1.25rem;
     }
 
     .pod-code-display {
@@ -385,7 +821,7 @@
     }
 
     .code-label {
-        font-family: var(--font-heading);
+        font-family: var(--font-heading, 'Fredoka', cursive);
         font-size: 0.85rem;
         font-weight: 700;
         color: #166534;
@@ -393,7 +829,7 @@
     }
 
     .code-value {
-        font-family: var(--font-heading);
+        font-family: var(--font-heading, 'Fredoka', cursive);
         font-size: 2.2rem;
         font-weight: 700;
         color: #15803D;
@@ -401,23 +837,513 @@
     }
 
     .pod-meta-info {
-        font-family: var(--font-body);
-        font-size: 1.1rem;
+        font-family: var(--font-body, 'Nunito', sans-serif);
+        font-size: 1.05rem;
         font-weight: 700;
         line-height: 1.5;
-        color: var(--color-storybook-ink);
+        color: var(--color-storybook-ink, #2B2D42);
+    }
+
+    .pod-actions-row {
+        display: flex;
+        gap: 0.65rem;
+        flex-wrap: wrap;
+    }
+
+    .finish-btn {
+        background: #FEF08A;
+        color: #854D0E;
+        border: var(--border-storybook, 3px solid #2B2D42);
+        border-radius: var(--radius-pill, 9999px);
+        padding: 0.5rem 1rem;
+        font-family: var(--font-heading, 'Fredoka', cursive);
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: var(--shadow-hard-sm, 3px 3px 0 #2B2D42);
     }
 
     .close-pod-btn {
         background: #FEE2E2;
         color: #991B1B;
-        border: var(--border-storybook);
-        border-radius: var(--radius-pill);
+        border: var(--border-storybook, 3px solid #2B2D42);
+        border-radius: var(--radius-pill, 9999px);
         padding: 0.5rem 1rem;
-        font-family: var(--font-heading);
+        font-family: var(--font-heading, 'Fredoka', cursive);
         font-weight: 700;
         cursor: pointer;
-        box-shadow: var(--shadow-hard-sm);
+        box-shadow: var(--shadow-hard-sm, 3px 3px 0 #2B2D42);
+    }
+
+    /* Live Speed Leaderboard Section */
+    .live-speed-section {
+        background: #FFFFFF;
+        border: var(--border-storybook, 4px solid #2B2D42);
+        border-radius: var(--radius-lg, 24px);
+        padding: 1.25rem;
+        box-shadow: var(--shadow-hard-md, 4px 4px 0 #2B2D42);
+        margin-bottom: 1.25rem;
+    }
+
+    .speed-header-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+        border-bottom: 2px dashed #E2E8F0;
+        padding-bottom: 0.85rem;
+    }
+
+    .round-tracker-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        background: #EFF6FF;
+        border: 2px solid #2B2D42;
+        border-radius: var(--radius-pill, 9999px);
+        padding: 0.3rem 0.75rem;
+    }
+
+    .round-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #2563EB;
+    }
+
+    .round-label {
+        font-family: var(--font-heading, 'Fredoka', cursive);
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #1E40AF;
+        letter-spacing: 0.05em;
+    }
+
+    .speed-title-wrap {
+        flex: 1;
+        min-width: 260px;
+    }
+
+    .speed-title {
+        font-family: var(--font-heading, 'Fredoka', cursive);
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #2B2D42;
+        margin: 0;
+    }
+
+    .speed-subtitle {
+        font-family: var(--font-body, 'Nunito', sans-serif);
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #64748B;
+    }
+
+    .speed-cards-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+    }
+
+    .speed-card {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.85rem 1.25rem;
+        border: 3px solid #2B2D42;
+        border-radius: var(--radius-md, 16px);
+        box-shadow: 3px 3px 0 #2B2D42;
+        flex-wrap: wrap;
+    }
+
+    .rank-1 {
+        background: #FEF9C3;
+        border-color: #CA8A04;
+    }
+
+    .rank-2 {
+        background: #F1F5F9;
+        border-color: #64748B;
+    }
+
+    .rank-3 {
+        background: #FFEDD5;
+        border-color: #C2410C;
+    }
+
+    .medal-circle {
+        font-family: var(--font-heading, 'Fredoka', cursive);
+        font-size: 0.95rem;
+        font-weight: 700;
+        padding: 0.35rem 0.65rem;
+        border-radius: var(--radius-pill, 9999px);
+        border: 2px solid #2B2D42;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .medal-circle.gold {
+        background: #FACC15;
+        color: #713F12;
+    }
+
+    .medal-circle.silver {
+        background: #E2E8F0;
+        color: #334155;
+    }
+
+    .medal-circle.bronze {
+        background: #FB923C;
+        color: #7C2D12;
+    }
+
+    .entry-avatar {
+        font-size: 2rem;
+        flex-shrink: 0;
+    }
+
+    .entry-info {
+        flex: 1;
+        min-width: 220px;
+    }
+
+    .entry-name-row {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        flex-wrap: wrap;
+        margin-bottom: 0.2rem;
+    }
+
+    .entry-name {
+        font-family: var(--font-heading, 'Fredoka', cursive);
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: #2B2D42;
+        white-space: nowrap;
+    }
+
+    .entry-stats {
+        display: flex;
+        gap: 0.65rem;
+        align-items: center;
+    }
+
+    .correct-tag {
+        font-family: var(--font-heading, 'Fredoka', cursive);
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #15803D;
+        background: #DCFCE7;
+        padding: 0.15rem 0.55rem;
+        border-radius: var(--radius-pill, 9999px);
+        border: 1.5px solid #166534;
+    }
+
+    .speed-time {
+        font-family: var(--font-body, 'Nunito', sans-serif);
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #2563EB;
+    }
+
+    .entry-badge-pill {
+        font-family: var(--font-heading, 'Fredoka', cursive);
+        font-size: 0.85rem;
+        font-weight: 700;
+        background: #FFFFFF;
+        border: 2px solid #2B2D42;
+        border-radius: var(--radius-pill, 9999px);
+        padding: 0.3rem 0.75rem;
+        white-space: nowrap;
+        box-shadow: 2px 2px 0 #2B2D42;
+        flex-shrink: 0;
+    }
+
+    .other-answers-strip {
+        background: #F8FAFC;
+        border: 2px dashed #CBD5E1;
+        border-radius: var(--radius-md, 16px);
+        padding: 0.65rem 1rem;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.65rem;
+    }
+
+    .other-label {
+        font-family: var(--font-heading, 'Fredoka', cursive);
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #64748B;
+    }
+
+    .other-pill {
+        background: #FFFFFF;
+        border: 2px solid #2B2D42;
+        border-radius: var(--radius-pill, 9999px);
+        padding: 0.2rem 0.6rem;
+        font-family: var(--font-body, 'Nunito', sans-serif);
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #334155;
+        display: inline-flex;
+        gap: 0.35rem;
+    }
+
+    .other-time {
+        color: #2563EB;
+    }
+
+    /* Final Top 3 Winners Podium */
+    .podium-section {
+        background: linear-gradient(180deg, #EFF6FF 0%, #FFFFFF 100%);
+        border: var(--border-storybook, 4px solid #2B2D42);
+        border-radius: var(--radius-lg, 24px);
+        padding: 1.5rem;
+        box-shadow: var(--shadow-hard-md, 4px 4px 0 #2B2D42);
+        margin-bottom: 1.5rem;
+        text-align: center;
+    }
+
+    .podium-trophy-icon {
+        font-size: 3rem;
+        animation: trophy-bounce 1.5s infinite alternate ease-in-out;
+    }
+
+    .podium-main-heading {
+        font-family: var(--font-heading, 'Fredoka', cursive);
+        font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+        color: #1E3A8A;
+        margin: 0.25rem 0;
+    }
+
+    .podium-subheading {
+        font-family: var(--font-body, 'Nunito', sans-serif);
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #475569;
+        margin: 0 0 1.5rem 0;
+    }
+
+    /* 3-Pedestal Layout */
+    .podium-arena {
+        display: flex;
+        justify-content: center;
+        align-items: flex-end;
+        gap: clamp(0.75rem, 2vw, 1.5rem);
+        max-width: 680px;
+        margin: 0 auto 1.5rem auto;
+        padding-top: 1rem;
+    }
+
+    .podium-column {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .winner-avatar-wrap {
+        position: relative;
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        background: #FFFFFF;
+        border: 4px solid #2B2D42;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 3px 3px 0 #2B2D42;
+        margin-bottom: 0.4rem;
+    }
+
+    .winner-avatar {
+        font-size: 2.2rem;
+    }
+
+    .winner-crown {
+        font-size: 2rem;
+        margin-bottom: -0.5rem;
+        z-index: 2;
+        animation: crown-float 2s infinite ease-in-out;
+    }
+
+    .medal-tag {
+        position: absolute;
+        bottom: -8px;
+        font-family: var(--font-heading, 'Fredoka', cursive);
+        font-size: 0.75rem;
+        font-weight: 700;
+        border-radius: var(--radius-pill, 9999px);
+        padding: 0.15rem 0.5rem;
+        border: 2px solid #2B2D42;
+        white-space: nowrap;
+    }
+
+    .medal-tag.gold {
+        background: #FACC15;
+        color: #713F12;
+    }
+
+    .medal-tag.silver {
+        background: #E2E8F0;
+        color: #1E293B;
+    }
+
+    .medal-tag.bronze {
+        background: #FB923C;
+        color: #7C2D12;
+    }
+
+    .gold-glow {
+        box-shadow: 0 0 15px rgba(250, 204, 21, 0.6), 4px 4px 0 #2B2D42;
+        border-color: #B45309;
+    }
+
+    .silver-glow {
+        box-shadow: 0 0 12px rgba(203, 213, 225, 0.6), 3px 3px 0 #2B2D42;
+    }
+
+    .bronze-glow {
+        box-shadow: 0 0 12px rgba(251, 146, 60, 0.6), 3px 3px 0 #2B2D42;
+    }
+
+    .winner-name {
+        font-family: var(--font-heading, 'Fredoka', cursive);
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #2B2D42;
+        margin-top: 0.5rem;
+    }
+
+    .champion-name {
+        font-size: 1.25rem !important;
+        color: #1E3A8A !important;
+    }
+
+    .winner-score-pill {
+        font-family: var(--font-heading, 'Fredoka', cursive);
+        font-size: 0.85rem;
+        font-weight: 700;
+        background: #F1F5F9;
+        border: 2px solid #2B2D42;
+        border-radius: var(--radius-pill, 9999px);
+        padding: 0.15rem 0.6rem;
+        margin: 0.25rem 0;
+    }
+
+    .gold-score {
+        background: #FEF08A !important;
+        color: #854D0E !important;
+        font-size: 0.95rem !important;
+    }
+
+    .winner-award {
+        font-family: var(--font-body, 'Nunito', sans-serif);
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #475569;
+        margin-bottom: 0.5rem;
+        min-height: 2.2em;
+    }
+
+    .champion-award {
+        color: #B45309 !important;
+        font-weight: 800 !important;
+    }
+
+    /* Pedestal Blocks */
+    .pedestal-block {
+        width: 100%;
+        border: 4px solid #2B2D42;
+        border-radius: 16px 16px 0 0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.15);
+    }
+
+    .pedestal-num {
+        font-family: var(--font-heading, 'Fredoka', cursive);
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: #2B2D42;
+    }
+
+    .column-first .pedestal-block {
+        height: 140px;
+        background: linear-gradient(180deg, #FACC15 0%, #EAB308 100%);
+    }
+
+    .column-second .pedestal-block {
+        height: 100px;
+        background: linear-gradient(180deg, #CBD5E1 0%, #94A3B8 100%);
+    }
+
+    .column-third .pedestal-block {
+        height: 75px;
+        background: linear-gradient(180deg, #FDBA74 0%, #EA580C 100%);
+    }
+
+    /* Honorable Mentions */
+    .honorable-mentions-box {
+        background: #F8FAFC;
+        border: 3px dashed #CBD5E1;
+        border-radius: var(--radius-md, 16px);
+        padding: 1rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .honorable-title {
+        font-family: var(--font-heading, 'Fredoka', cursive);
+        font-size: 1.1rem;
+        color: #334155;
+        margin: 0 0 0.65rem 0;
+    }
+
+    .honorable-chips-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.65rem;
+    }
+
+    .mention-chip {
+        background: #FFFFFF;
+        border: 2px solid #2B2D42;
+        border-radius: var(--radius-pill, 9999px);
+        padding: 0.35rem 0.85rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-family: var(--font-body, 'Nunito', sans-serif);
+        font-weight: 700;
+        font-size: 0.9rem;
+    }
+
+    .mention-avatar {
+        font-size: 1.2rem;
+    }
+
+    .mention-name {
+        color: #2B2D42;
+    }
+
+    .mention-badge {
+        color: #2563EB;
+        font-size: 0.85rem;
+    }
+
+    .mention-score {
+        color: #64748B;
+        font-size: 0.85rem;
+    }
+
+    .podium-reset-row {
+        margin-top: 1rem;
     }
 
     /* Debrief Section */
@@ -426,10 +1352,10 @@
     }
 
     .debrief-heading {
-        font-family: var(--font-heading);
+        font-family: var(--font-heading, 'Fredoka', cursive);
         font-size: 1.25rem;
         font-weight: 700;
-        color: var(--color-storybook-ink);
+        color: var(--color-storybook-ink, #2B2D42);
         display: flex;
         align-items: center;
         gap: 0.5rem;
@@ -443,78 +1369,75 @@
     }
 
     .debrief-card {
-        background: var(--color-paper-light);
-        border: var(--border-storybook);
-        border-radius: var(--radius-md);
+        background: var(--color-paper-light, #FFF8E7);
+        border: var(--border-storybook, 4px solid #2B2D42);
+        border-radius: var(--radius-md, 16px);
         padding: 1rem;
-        box-shadow: var(--shadow-hard-sm);
+        box-shadow: var(--shadow-hard-sm, 3px 3px 0 #2B2D42);
     }
 
     .card-quote-mark {
-        font-family: var(--font-heading);
+        font-family: var(--font-heading, 'Fredoka', cursive);
         font-size: 2.2rem;
-        color: var(--color-sunny-yellow);
+        color: var(--color-sunny-yellow, #FFC93C);
         line-height: 0.8;
         display: block;
     }
 
     .card-prompt-text {
-        font-family: var(--font-body);
+        font-family: var(--font-body, 'Nunito', sans-serif);
         font-size: 1.05rem;
         font-weight: 700;
         line-height: 1.45;
-        color: var(--color-storybook-ink);
+        color: var(--color-storybook-ink, #2B2D42);
         margin: 0.25rem 0 0 0;
     }
 
-    /* Scenario Selection Cards */
-    .scenario-selector-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-        gap: 1.25rem;
+    /* Made by Nilesh Gupta Footer Credit */
+    .footer-credit-wrap {
+        display: flex;
+        justify-content: center;
+        margin-top: 1rem;
     }
 
-    .scenario-card {
+    .nilesh-credit-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
         background: #FFFFFF;
-        border: var(--border-storybook);
-        border-radius: var(--radius-lg);
-        padding: 1.25rem;
-        cursor: pointer;
-        box-shadow: var(--shadow-hard-md);
-        transition: transform 0.15s ease, box-shadow 0.15s ease;
-        touch-action: manipulation;
-    }
-
-    .scenario-card:hover {
-        transform: translateY(-3px);
-        box-shadow: var(--shadow-hard-lg);
-    }
-
-    .scenario-icon-box {
-        margin-bottom: 0.5rem;
-    }
-
-    .scenario-title {
-        font-family: var(--font-heading);
-        font-size: 1.25rem;
+        border: 3px solid #2B2D42;
+        border-radius: var(--radius-pill, 9999px);
+        padding: 0.45rem 1.25rem;
+        box-shadow: 3px 3px 0 #2B2D42;
+        font-family: var(--font-heading, 'Fredoka', cursive);
         font-weight: 700;
-        color: var(--color-storybook-ink);
-        margin: 0 0 0.35rem 0;
+        font-size: 1rem;
+        color: #2B2D42;
     }
 
-    .scenario-desc {
-        font-family: var(--font-body);
-        font-size: 1.05rem;
-        font-weight: 700;
-        color: var(--color-storybook-ink);
-        opacity: 0.85;
-        margin: 0;
-        line-height: 1.4;
+    .credit-star {
+        color: #EAB308;
+        font-size: 1.1rem;
+    }
+
+    .credit-text {
+        color: #2B2D42;
+        letter-spacing: 0.02em;
     }
 
     @@keyframes gentle-wobble {
         0%, 100% { transform: translateY(0) rotate(0deg); }
         50% { transform: translateY(-4px) rotate(2deg); }
+    }
+
+    @@keyframes trophy-bounce {
+        0% { transform: translateY(0) scale(1); }
+        100% { transform: translateY(-8px) scale(1.08); }
+    }
+
+    @@keyframes crown-float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-4px); }
     }
 </style>
 
@@ -525,14 +1448,39 @@
     private ClassroomRoom? activeTeacherRoom;
     private string selectedGameId = "beacon-bridge";
     private string selectedGameTitle = "Team Light Quest";
-    private string selectedScenario = "Optics & Light Refraction";
+    private string selectedScenario = "Optics & Light Refraction Challenge";
 
-    private async Task SetSelectedScenario(string id, string title, string scenario)
+    private string activeCategoryFilter = "All";
+    private IReadOnlyList<ClassroomGameCatalogItem> allGamesList = Array.Empty<ClassroomGameCatalogItem>();
+
+    protected override void OnInitialized()
     {
-        selectedGameId = id;
-        selectedGameTitle = title;
-        selectedScenario = scenario;
-        await CreateNewClassroomPod();
+        allGamesList = Classroom.GetAllGames();
+    }
+
+    private IEnumerable<ClassroomGameCatalogItem> FilteredGames
+    {
+        get
+        {
+            if (activeCategoryFilter == "All") return allGamesList;
+            if (activeCategoryFilter == "Academic") return allGamesList.Where(g => g.DomainCategory.StartsWith("Academic"));
+            if (activeCategoryFilter == "STEM") return allGamesList.Where(g => g.DomainCategory.StartsWith("STEM") || g.DomainCategory == "Science");
+            if (activeCategoryFilter == "Social-Emotional") return allGamesList.Where(g => g.DomainCategory.StartsWith("Social"));
+            if (activeCategoryFilter == "Creativity") return allGamesList.Where(g => g.DomainCategory == "Creativity" || g.DomainCategory == "Cognitive");
+            return allGamesList;
+        }
+    }
+
+    private void SetCategoryFilter(string category)
+    {
+        activeCategoryFilter = category;
+    }
+
+    private void SelectGame(ClassroomGameCatalogItem game)
+    {
+        selectedGameId = game.Id;
+        selectedGameTitle = game.Title;
+        selectedScenario = game.ScenarioName;
     }
 
     private async Task CreateNewClassroomPod()
@@ -544,6 +1492,39 @@
             "Guided peer exploration session."
         );
         await AudioService.PlaySoundAsync(SoundEffect.SuccessChime);
+        StateHasChanged();
+    }
+
+    private async Task AdvanceRound()
+    {
+        if (activeTeacherRoom != null)
+        {
+            if (activeTeacherRoom.CurrentQuestionRound < activeTeacherRoom.TotalQuestionRounds)
+            {
+                activeTeacherRoom = await Classroom.RecordRoundAnswerOrderAsync(activeTeacherRoom.RoomCode);
+                await AudioService.PlaySoundAsync(SoundEffect.Pop);
+            }
+            else
+            {
+                await FinishSession();
+            }
+            StateHasChanged();
+        }
+    }
+
+    private async Task FinishSession()
+    {
+        if (activeTeacherRoom != null)
+        {
+            activeTeacherRoom = await Classroom.FinishSessionAsync(activeTeacherRoom.RoomCode);
+            await AudioService.PlaySoundAsync(SoundEffect.Fanfare);
+            StateHasChanged();
+        }
+    }
+
+    private void ResetToCatalog()
+    {
+        activeTeacherRoom = null;
         StateHasChanged();
     }
 
