@@ -59,7 +59,7 @@
                     <div class="math-manual-input-row">
                         <input type="number" 
                                class="storybook-card math-number-box" 
-                               placeholder="Or type here..." 
+                               placeholder="Type answer..." 
                                @bind="userMathAnswer" 
                                @onkeydown="HandleKeyDown" 
                                aria-label="Type math answer" />
@@ -282,7 +282,7 @@
     }
 
     .math-number-box {
-        width: 140px;
+        width: 154px;
         min-height: 48px;
         border: 3px solid var(--color-storybook-ink);
         border-radius: var(--radius-md);
@@ -415,6 +415,7 @@
     // PIN / Year State
     private string enteredPin = string.Empty;
     private bool hasPinError = false;
+    private bool previousIsVisible = false;
 
     protected override void OnInitialized()
     {
@@ -423,7 +424,7 @@
 
     protected override void OnParametersSet()
     {
-        if (IsVisible)
+        if (IsVisible && !previousIsVisible)
         {
             hasMathError = false;
             hasPinError = false;
@@ -431,6 +432,7 @@
             enteredPin = string.Empty;
             GenerateMathChallenge();
         }
+        previousIsVisible = IsVisible;
     }
 
     private void SwitchTab(GateTab tab)

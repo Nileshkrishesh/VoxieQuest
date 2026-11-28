@@ -13,40 +13,41 @@
 @inject IWeeklyLeagueService LeagueService
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
+@implements IDisposable
 
 <div class="parent-dashboard-container">
     @if (!isGatedUnlocked)
     {
         <!-- Grown-Ups Verification Gate -->
         <ParentGate IsVisible="true" 
-                    Title="Grown-Ups & Parents Corner" 
+                    Title="Grown-Ups &amp; Parents Corner" 
                     OnVerified="HandleGateVerified" 
                     OnCancel="() => Navigation.NavigateTo(string.Empty)" />
     }
     else
     {
-        <!-- Dashboard Header -->
+        <!-- Dashboard Header Hero -->
         <div class="storybook-card dashboard-hero">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
-                <div>
-                    <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.25rem;">
-                        <span style="font-size:2rem;">🛡️</span>
-                        <h2 style="font-size:2rem; margin:0; color:var(--color-sunny-yellow);">
-                            Grown-Ups Platform Dashboard
-                        </h2>
+            <div class="hero-flex-row">
+                <div class="hero-left-col">
+                    <div class="hero-title-badge">
+                        <span class="hero-icon">🛡️</span>
+                        <div>
+                            <h2 class="hero-title font-display">Grown-Ups &amp; Parents Corner</h2>
+                            <p class="hero-sub-text">
+                                Holistic developmental insights, daily wellbeing boundaries, and private co-play safety for <strong>@(ProgressService.ActiveProfile?.Name ?? "Explorer")</strong>.
+                            </p>
+                        </div>
                     </div>
-                    <p style="font-size:1.05rem; margin:0; opacity:0.95;">
-                        Holistic insights across the 6 outcome areas, daily wellbeing controls, and safe co-play management for @(ProgressService.ActiveProfile?.Name ?? "Explorer").
-                    </p>
                 </div>
-                <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-                    <a href="classroom" class="pill" style="background:#E0F2FE; color:#0369A1; border-color:#0284C7; font-weight:800; text-decoration:none;">
+                <div class="hero-actions-row">
+                    <a href="classroom" class="pill btn-hero-pill pill-classroom">
                         <span>🏫 Classroom Hub</span>
                     </a>
-                    <button class="pill" type="button" @onclick="RelockGate" style="background:#FFF1F2; color:#E11D48; border-color:#E11D48;">
+                    <button class="pill btn-hero-pill pill-lock" type="button" @onclick="RelockGate">
                         <span>🔒 Lock</span>
                     </button>
-                    <button class="pill" type="button" @onclick="() => Navigation.NavigateTo(string.Empty)">
+                    <button class="pill btn-hero-pill pill-back" type="button" @onclick="() => Navigation.NavigateTo(string.Empty)">
                         <span>◀ Back to Game</span>
                     </button>
                 </div>
@@ -59,35 +60,64 @@
 
             <!-- Weekly Plain-Language Narrative Summary -->
             <div class="storybook-card weekly-narrative-card">
-                <div style="display:flex; align-items:center; gap:0.6rem; margin-bottom:0.5rem;">
-                    <span style="font-size:1.8rem;">📖</span>
-                    <h3 style="margin:0; font-size:1.35rem; color:var(--color-storybook-ink);">
-                        This Week's Plain-Language Story
-                    </h3>
+                <div class="section-card-title-row">
+                    <div class="title-with-icon-group">
+                        <span class="section-icon">📖</span>
+                        <div>
+                            <h3 class="section-card-title">This Week's Plain-Language Story</h3>
+                            <p class="section-card-subtitle">Everyday observations translated into clear, reassuring developmental context.</p>
+                        </div>
+                    </div>
                 </div>
-                <p class="narrative-body-text">
-                    @GetWeeklyNarrativeSummary(p)
-                </p>
-                <div class="narrative-highlights-row">
-                    <span class="highlight-pill">⏱️ Total Active Play: <strong>@p.FormattedPlayTime</strong></span>
-                    <span class="highlight-pill">🌿 Vitality: <strong>@(p.GardenState.HealthyBloomingCount) Blooming Skills</strong></span>
-                    <span class="highlight-pill">🛡️ Data Privacy: <strong>100% Client-Side</strong></span>
-                    <span class="highlight-pill">✨ Natural Exits: <strong>92% Healthy Closes</strong></span>
+                <div class="narrative-quote-box">
+                    <p class="narrative-body-text">
+                        @GetWeeklyNarrativeSummary(p)
+                    </p>
+                </div>
+                <div class="narrative-highlights-grid">
+                    <div class="highlight-stat-card">
+                        <span class="stat-icon">⏱️</span>
+                        <div>
+                            <span class="stat-label">Total Active Play</span>
+                            <strong class="stat-value">@p.FormattedPlayTime</strong>
+                        </div>
+                    </div>
+                    <div class="highlight-stat-card">
+                        <span class="stat-icon">🌿</span>
+                        <div>
+                            <span class="stat-label">Vitality</span>
+                            <strong class="stat-value">@(p.GardenState.HealthyBloomingCount) Blooming Skills</strong>
+                        </div>
+                    </div>
+                    <div class="highlight-stat-card">
+                        <span class="stat-icon">🛡️</span>
+                        <div>
+                            <span class="stat-label">Data Privacy</span>
+                            <strong class="stat-value">100% Client-Side</strong>
+                        </div>
+                    </div>
+                    <div class="highlight-stat-card">
+                        <span class="stat-icon">✨</span>
+                        <div>
+                            <span class="stat-label">Natural Exits</span>
+                            <strong class="stat-value">92% Healthy Closes</strong>
+                        </div>
+                    </div>
                 </div>
             </div>
 
             <!-- Living Skill Map: 6 Outcome Areas -->
-            <div class="storybook-card">
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
-                    <div>
-                        <h3 style="font-size:1.35rem; margin:0 0 0.25rem 0; display:flex; align-items:center; gap:0.5rem;">
+            <div class="storybook-card section-card">
+                <div class="section-card-title-row">
+                    <div class="title-with-desc">
+                        <h3 class="section-card-title">
                             <span>🌸</span> Living Skill Map Across 6 Outcome Areas
                         </h3>
-                        <p style="margin:0; font-size:0.92rem; color:#64748B;">
+                        <p class="section-card-subtitle">
                             Skills over scores. Botanical progression grows with curiosity and effort rather than test marks.
                         </p>
                     </div>
-                    <a href="garden" class="pill" style="background:#DCFCE7; border-color:#16A34A; color:#15803D; font-weight:800; text-decoration:none;">
+                    <a href="garden" class="pill btn-garden-pill">
                         <span>Visit Skill Garden ➔</span>
                     </a>
                 </div>
@@ -102,13 +132,13 @@
                         <div class="outcome-card outcome-@outcome.ToString().ToLowerInvariant()">
                             <div class="outcome-card-header">
                                 <span class="outcome-emoji">@GetOutcomeEmoji(outcome)</span>
-                                <div>
+                                <div class="outcome-title-col">
                                     <h4 class="outcome-name">@outcome</h4>
                                     <span class="outcome-badge">@topStage</span>
                                 </div>
                             </div>
                             <div class="outcome-bar-track">
-                                <div class="outcome-bar-fill" style="width: @Math.Min(100, Math.Max(15, totalNourishment / 3))%;"></div>
+                                <div class="outcome-bar-fill fill-@outcome.ToString().ToLowerInvariant()" style="width: @Math.Min(100, Math.Max(15, totalNourishment / 3))%;"></div>
                             </div>
                             <div class="outcome-skills-list">
                                 @if (matchingNodes.Any())
@@ -123,7 +153,7 @@
                                 }
                                 else
                                 {
-                                    <span style="font-size:0.8rem; color:#94A3B8; font-style:italic;">Ready to sprout during play!</span>
+                                    <span class="skill-sprout-hint">Ready to sprout during play!</span>
                                 }
                             </div>
                         </div>
@@ -132,19 +162,19 @@
             </div>
 
             <!-- Wellbeing, Screen Limits & Bedtime Controls -->
-            <div class="storybook-card controls-card">
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
-                    <div>
-                        <h3 style="font-size:1.35rem; color:#1E293B; margin:0 0 0.25rem 0; display:flex; align-items:center; gap:0.5rem;">
+            <div class="storybook-card section-card controls-card">
+                <div class="section-card-title-row">
+                    <div class="title-with-desc">
+                        <h3 class="section-card-title">
                             <span>⏱️</span> Wellbeing &amp; Screen Time Budget
                         </h3>
-                        <p style="margin:0; font-size:0.92rem; color:#64748B;">
+                        <p class="section-card-subtitle">
                             Gentle boundaries. When limits arrive, Voxie announces rest time without sudden angry cutoffs.
                         </p>
                     </div>
                     @if (p.Controls.IsCurrentlyBedtime)
                     {
-                        <div class="pill" style="background:#FEF3C7; border-color:#D97706; color:#92400E; font-weight:800;">
+                        <div class="pill bedtime-active-badge">
                             <span>🌙 Bedtime Window Active</span>
                         </div>
                     }
@@ -153,13 +183,13 @@
                 <div class="wellbeing-settings-grid">
                     <!-- Daily Time Limit Slider -->
                     <div class="setting-item-box">
-                        <div style="display:flex; justify-content:space-between; margin-bottom:0.35rem;">
-                            <strong style="font-size:1rem;">Daily Screen Budget:</strong>
-                            <span style="font-weight:800; color:var(--color-sky-blue);">@p.Controls.DailyLimitMinutes minutes</span>
+                        <div class="setting-header-row">
+                            <strong class="setting-title">Daily Screen Budget:</strong>
+                            <span class="budget-badge">@p.Controls.DailyLimitMinutes min</span>
                         </div>
                         <input type="range" min="10" max="60" step="5" value="@p.Controls.DailyLimitMinutes" 
-                               @onchange="HandleDailyLimitChanged" style="width:100%;" />
-                        <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:#64748B; margin-top:0.25rem;">
+                               @onchange="HandleDailyLimitChanged" class="custom-storybook-slider" />
+                        <div class="slider-ticks-row">
                             <span>10 min</span>
                             <span>30 min (Rec.)</span>
                             <span>60 min</span>
@@ -168,48 +198,61 @@
 
                     <!-- Bedtime Sunset Lockout Schedule -->
                     <div class="setting-item-box">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                        <div class="setting-header-row">
                             <div>
-                                <strong style="display:block; font-size:1rem;">Bedtime Sunset Lockout:</strong>
-                                <span style="font-size:0.8rem; color:#64748B;">Restricts nighttime play</span>
+                                <strong class="setting-title">Bedtime Sunset Lockout:</strong>
+                                <span class="setting-subtext">Restricts nighttime play</span>
                             </div>
-                            <button class="pill" 
-                                    style="background:@(p.Controls.BedtimeLockoutEnabled ? "var(--color-mint)" : "white"); min-width:80px;" 
+                            <button class="pill toggle-candy-pill @(p.Controls.BedtimeLockoutEnabled ? "pill-on" : "pill-off")" 
                                     type="button" 
                                     @onclick="ToggleBedtimeLockout">
                                 @(p.Controls.BedtimeLockoutEnabled ? "ON ✓" : "OFF")
                             </button>
                         </div>
-                        <div style="display:flex; gap:0.5rem; align-items:center; font-size:0.88rem;">
-                            <span>Sleep:</span>
-                            <input type="time" value="@p.Controls.BedtimeStart" @onchange="HandleBedtimeStartChanged" class="time-input" />
-                            <span>Wake:</span>
-                            <input type="time" value="@p.Controls.BedtimeEnd" @onchange="HandleBedtimeEndChanged" class="time-input" />
+                        <div class="time-inputs-row">
+                            <div class="time-capsule">
+                                <span class="time-label">Sleep:</span>
+                                <input type="time" value="@p.Controls.BedtimeStart" @onchange="HandleBedtimeStartChanged" class="time-input" />
+                            </div>
+                            <div class="time-capsule">
+                                <span class="time-label">Wake:</span>
+                                <input type="time" value="@p.Controls.BedtimeEnd" @onchange="HandleBedtimeEndChanged" class="time-input" />
+                            </div>
                         </div>
                     </div>
 
                     <!-- Co-Play Partner Security Filter -->
                     <div class="setting-item-box">
-                        <strong style="display:block; font-size:1rem; margin-bottom:0.25rem;">Multiplayer Co-Play Mode:</strong>
-                        <span style="font-size:0.8rem; color:#64748B; display:block; margin-bottom:0.5rem;">Zero open chat. Pre-set tactical stickers only.</span>
-                        <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+                        <strong class="setting-title">Multiplayer Co-Play Mode:</strong>
+                        <span class="setting-subtext">Zero open chat. Pre-set tactical stickers only.</span>
+                        <div class="coplay-pills-row">
                             @foreach (var mode in Enum.GetValues<CoPlayMode>())
                             {
-                                <button class="pill @(p.Controls.AllowedCoPlay == mode ? "active-mode-pill" : "")"
+                                var label = mode switch {
+                                    CoPlayMode.Disabled => "Single Player Only",
+                                    CoPlayMode.RoomCodesOnly => "Room Codes Only",
+                                    CoPlayMode.ApprovedPeersOnly => "Approved Friends Only",
+                                    _ => mode.ToString()
+                                };
+                                <button class="pill coplay-pill @(p.Controls.AllowedCoPlay == mode ? "coplay-pill-active" : "")"
                                         type="button" 
                                         @onclick="() => SetCoPlayMode(mode)">
-                                    @mode
+                                    <span>@label</span>
+                                    @if (p.Controls.AllowedCoPlay == mode)
+                                    {
+                                        <span class="coplay-check">✓</span>
+                                    }
                                 </button>
                             }
                         </div>
                         @if (p.Controls.AllowedCoPlay == CoPlayMode.ApprovedPeersOnly)
                         {
-                            <div style="margin-top:0.6rem; font-size:0.85rem;">
-                                <strong>Approved Peer Room Codes:</strong>
-                                <div style="display:flex; gap:0.35rem; margin-top:0.25rem; flex-wrap:wrap;">
+                            <div class="approved-peers-box">
+                                <strong class="approved-peers-title">Approved Peer Room Codes:</strong>
+                                <div class="peer-codes-list">
                                     @foreach (var peerCode in p.Controls.ApprovedPeerRoomCodes)
                                     {
-                                        <span class="pill" style="background:#F1F5F9; font-size:0.8rem;">@peerCode</span>
+                                        <span class="pill peer-code-pill">@peerCode</span>
                                     }
                                 </div>
                             </div>
@@ -218,17 +261,15 @@
 
                     <!-- Data Portability & GDPR Erasure -->
                     <div class="setting-item-box">
-                        <strong style="display:block; font-size:1rem; margin-bottom:0.25rem;">Data Ownership &amp; Privacy:</strong>
-                        <span style="font-size:0.8rem; color:#64748B; display:block; margin-bottom:0.6rem;">All progress is stored strictly inside this browser.</span>
-                        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-                            <a class="storybook-btn" 
-                               style="font-size:0.88rem !important; padding:0.4rem 0.85rem !important; min-height:42px; background:#E0F2FE; text-decoration:none;" 
+                        <strong class="setting-title">Data Ownership &amp; Privacy:</strong>
+                        <span class="setting-subtext">All progress is stored strictly inside this browser.</span>
+                        <div class="data-actions-row">
+                            <a class="storybook-btn btn-export" 
                                href="@GetJsonExportDataUri(p)" 
                                download="@($"voxie-profile-{p.Name.ToLowerInvariant()}.json")">
                                 📥 Export Data (JSON)
                             </a>
-                            <button class="storybook-btn" 
-                                    style="font-size:0.88rem !important; padding:0.4rem 0.85rem !important; min-height:42px; background:#FEE2E2; color:#B91C1C;"
+                            <button class="storybook-btn btn-wipe" 
                                     type="button" 
                                     @onclick="HandleWipeLocalData">
                                 🗑️ Wipe Local Data
@@ -239,47 +280,42 @@
             </div>
 
             <!-- Voxie Across India - Explorer Passport & Privacy -->
-            <div class="storybook-card" style="background:#FFFDE7; border-color:#F59E0B;">
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
-                    <div>
-                        <h3 style="font-size:1.35rem; margin:0 0 0.25rem 0; display:flex; align-items:center; gap:0.5rem; color:#B45309;">
+            <div class="storybook-card section-card india-passport-card">
+                <div class="section-card-title-row">
+                    <div class="title-with-desc">
+                        <h3 class="section-card-title" style="color:#B45309;">
                             <span>🇮🇳</span> Voxie Across India — Explorer Sticker Passport
                         </h3>
-                        <p style="margin:0; font-size:0.92rem; color:#78350F;">
+                        <p class="section-card-subtitle" style="color:#78350F;">
                             100% static and local to your device. No user data, no backend servers, zero tracking.
                         </p>
                     </div>
-                    <a href="india-map" class="pill" style="background:#FEF3C7; border-color:#D97706; color:#92400E; font-weight:800; text-decoration:none;">
+                    <a href="india-map" class="pill btn-explore-map">
                         <span>🗺️ Open Exploration Map</span>
                     </a>
                 </div>
 
-                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:1.25rem;">
-                    <div style="display:flex; flex-direction:column; gap:0.75rem;">
-                        <div class="setting-item-box" style="background:#FFFFFF; border:2px solid #FDE68A; border-radius:16px; padding:1rem;">
-                            <strong style="font-size:1.05rem; color:#1E293B; display:block; margin-bottom:0.25rem;">
-                                Passport Progress:
-                            </strong>
-                            <span style="font-size:1.2rem; font-weight:900; color:#2E7D32;">
-                                📖 @(passport?.CollectedCount ?? 0) of 36 State Stickers Collected
-                            </span>
-                            <div style="height:10px; background:#E2E8F0; border-radius:5px; overflow:hidden; margin:0.5rem 0;">
-                                <div style="height:100%; width:@(passport?.ExplorationPercentage ?? 0)%; background:linear-gradient(90deg, #F59E0B, #10B981); border-radius:5px;"></div>
-                            </div>
-                            <button type="button" 
-                                    class="storybook-btn" 
-                                    style="font-size:0.85rem !important; padding:0.4rem 0.85rem !important; min-height:36px; background:#FEE2E2; color:#B91C1C; margin-top:0.4rem;"
-                                    @onclick="HandleResetPassport">
-                                ↺ Reset Collected Stickers
-                            </button>
+                <div class="passport-info-grid">
+                    <div class="passport-progress-box">
+                        <strong class="passport-box-title">Passport Progress:</strong>
+                        <span class="passport-count-text">
+                            📖 @(passport?.CollectedCount ?? 0) of 36 State Stickers Collected
+                        </span>
+                        <div class="passport-progress-track">
+                            <div class="passport-progress-fill" style="width:@(passport?.ExplorationPercentage ?? 0)%;"></div>
                         </div>
+                        <button type="button" 
+                                class="storybook-btn btn-reset-stickers" 
+                                @onclick="HandleResetPassport">
+                            ↺ Reset Collected Stickers
+                        </button>
                     </div>
 
-                    <div style="background:#FFFFFF; border:2px solid #FDE68A; border-radius:16px; padding:1rem; display:flex; flex-direction:column; gap:0.5rem;">
-                        <strong style="color:#92400E; font-size:0.98rem; display:flex; align-items:center; gap:0.4rem;">
+                    <div class="passport-guarantee-box">
+                        <strong class="guarantee-box-title">
                             <span>🛡️</span> Zero Data &amp; Static Architecture Guarantee
                         </strong>
-                        <ul style="margin:0; padding-left:1.2rem; font-size:0.84rem; color:#4B5563; line-height:1.5;">
+                        <ul class="guarantee-list">
                             <li><strong>Zero Network Calls:</strong> The entire map, fun facts, and mini-games run 100% offline in Blazor WebAssembly.</li>
                             <li><strong>Zero Personal Data:</strong> No child names, no GPS, no IP tracking, and no external accounts.</li>
                             <li><strong>Local Browser Storage:</strong> Unlocked landmark stickers are stored solely in your browser's private local storage.</li>
@@ -289,22 +325,22 @@
             </div>
 
             <!-- Activity Consistency Calendar Section -->
-            <div class="storybook-card" style="background:#FFFDF7;">
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
-                    <div>
-                        <h3 style="font-size:1.35rem; margin:0 0 0.25rem 0; display:flex; align-items:center; gap:0.5rem;">
+            <div class="storybook-card section-card streak-card">
+                <div class="section-card-title-row">
+                    <div class="title-with-desc">
+                        <h3 class="section-card-title">
                             <span>📅</span> Play Days &amp; Consistency
                         </h3>
-                        <p style="margin:0; font-size:0.92rem; color:#64748B;">
+                        <p class="section-card-subtitle">
                             Child activity history across the last 12 weeks. Active days glow softly without daily pressure.
                         </p>
                     </div>
 
-                    <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
-                        <div class="pill" style="background:#FFF9DB; border-color:#FFD166; font-size:0.95rem; font-weight:800;">
+                    <div class="streak-badges-row">
+                        <div class="pill streak-pill">
                             <span>🔥 @StreakService.CurrentStreak Day Streak</span>
                         </div>
-                        <div class="pill" style="background:#E8F4F8; border-color:#4EA8DE; font-size:0.95rem; font-weight:800;">
+                        <div class="pill consistency-pill">
                             <span>📈 @StreakService.GetWeeklyConsistencyPercentage()% Consistency</span>
                         </div>
                     </div>
@@ -314,50 +350,48 @@
             </div>
 
             <!-- Adaptive Difficulty & Flow Zone Management -->
-            <div class="storybook-card" style="background:#F0FDF4; border-color:#22C55E;">
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem;">
-                    <div>
-                        <h3 style="font-size:1.35rem; margin:0 0 0.25rem 0; display:flex; align-items:center; gap:0.5rem; color:#15803D;">
+            <div class="storybook-card section-card botanical-difficulty-card">
+                <div class="section-card-title-row">
+                    <div class="title-with-desc">
+                        <h3 class="section-card-title" style="color:#15803D;">
                             <span>🌱</span> Learning Flow &amp; Botanical Difficulty Controls
                         </h3>
-                        <p style="margin:0; font-size:0.92rem; color:#166534;">
+                        <p class="section-card-subtitle" style="color:#166534;">
                             Targeting an optimal 70–80% flow zone. Never drops abruptly, gently adds hints first, and celebrates effort.
                         </p>
                     </div>
                 </div>
 
-                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:1rem;">
+                <div class="difficulty-skills-grid">
                     @foreach (SkillCategory cat in Enum.GetValues<SkillCategory>())
                     {
                         var state = AdaptiveDifficulty.GetSkillState(cat);
                         var tier = state.CurrentTier;
                         var summary = AdaptiveDifficulty.GetParentSummary(cat);
 
-                        <div class="setting-item-box" style="background:#FFFFFF; border:2px solid #86EFAC; border-radius:18px; padding:1rem;">
-                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
-                                <strong style="font-size:1.1rem; color:#14532D;">@cat</strong>
-                                <span class="pill" style="background:#DCFCE7; border-color:#22C55E; color:#15803D; font-weight:800; font-size:0.85rem;">
+                        <div class="skill-tier-card">
+                            <div class="tier-card-header">
+                                <strong class="tier-skill-name">@cat</strong>
+                                <span class="pill tier-badge-pill">
                                     @tier.ToIcon() @tier.ToFriendlyName()
                                 </span>
                             </div>
 
                             <!-- Micro-Level Progress Bar (1-100) -->
-                            <div style="margin-bottom:0.75rem;">
-                                <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:700; color:#475569; margin-bottom:0.25rem;">
+                            <div class="tier-micro-progress">
+                                <div class="tier-progress-labels">
                                     <span>Hidden Micro-Level</span>
                                     <span>@state.MicroLevel / 100</span>
                                 </div>
-                                <div style="height:10px; background:#E2E8F0; border-radius:5px; overflow:hidden; border:1px solid #CBD5E1;">
-                                    <div style="height:100%; width:@(state.MicroLevel)%; background:linear-gradient(90deg, #4ADE80, #22C55E); border-radius:5px;"></div>
+                                <div class="tier-progress-track">
+                                    <div class="tier-progress-fill" style="width:@(state.MicroLevel)%;"></div>
                                 </div>
                             </div>
 
                             <!-- 4-Week Trendline Sparkline -->
-                            <div style="margin-bottom:0.75rem;">
-                                <span style="font-size:0.8rem; font-weight:700; color:#64748B; display:block; margin-bottom:0.25rem;">
-                                    4-Week Growth Trendline:
-                                </span>
-                                <svg width="100%" height="32" viewBox="0 0 200 32" style="background:#F8FAFC; border-radius:8px; border:1px solid #E2E8F0;">
+                            <div class="sparkline-wrapper">
+                                <span class="sparkline-label">4-Week Growth Trendline:</span>
+                                <svg width="100%" height="32" viewBox="0 0 200 32" class="sparkline-svg">
                                     @{
                                         var pts = state.WeeklyHistory;
                                         var p1 = $"10,{30 - (pts[0] * 26 / 100)}";
@@ -375,23 +409,22 @@
                             </div>
 
                             <!-- Metrics Strip -->
-                            <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:#334155; margin-bottom:0.6rem; padding:0.4rem; background:#F1F5F9; border-radius:8px;">
+                            <div class="tier-metrics-strip">
                                 <span>🎯 Acc: <strong>@state.RecentAccuracyPercent%</strong></span>
                                 <span>⏱️ Avg: <strong>@state.AverageResponseTimeSeconds s</strong></span>
                                 <span>💡 Hints: <strong>@state.HintsUsedCount</strong></span>
                             </div>
 
                             <!-- Plain Language Note -->
-                            <p style="font-size:0.82rem; color:#1E293B; line-height:1.4; background:#FEF9C3; border:1px solid #FDE047; padding:0.5rem; border-radius:8px; margin:0 0 0.75rem 0;">
+                            <p class="tier-plain-summary">
                                 💬 @summary
                             </p>
 
                             <!-- Parent Controls: Lock Tier, Unlock All, Reset -->
-                            <div style="display:flex; flex-direction:column; gap:0.4rem;">
-                                <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem;">
-                                    <span style="font-size:0.82rem; font-weight:700;">Lock Tier:</span>
-                                    <select class="form-select form-select-sm" 
-                                            style="padding:0.2rem 0.5rem; font-size:0.82rem; border-radius:6px; border:1px solid #CBD5E1;"
+                            <div class="tier-action-controls">
+                                <div class="tier-lock-row">
+                                    <span class="tier-lock-label">Lock Tier:</span>
+                                    <select class="custom-storybook-select tier-select" 
                                             value="@(state.IsTierLocked ? state.CurrentTier.ToString() : "Auto")"
                                             @onchange="(e) => HandleTierLockChange(cat, e.Value?.ToString())">
                                         <option value="Auto">Auto Adaptive (Recommended)</option>
@@ -401,16 +434,14 @@
                                     </select>
                                 </div>
 
-                                <div style="display:flex; gap:0.4rem; margin-top:0.25rem;">
+                                <div class="tier-buttons-row">
                                     <button type="button" 
-                                            class="pill" 
-                                            style="flex:1; font-size:0.75rem; padding:0.3rem 0.5rem; background:#EFF6FF; border-color:#3B82F6; color:#1D4ED8;"
+                                            class="pill btn-unlock-trail" 
                                             @onclick="() => AdaptiveDifficulty.UnlockAllLevelsAsync(cat)">
                                         @(state.AllLevelsUnlocked ? "✓ All Trail Unlocked" : "🔓 Unlock 10 Levels")
                                     </button>
                                     <button type="button" 
-                                            class="pill" 
-                                            style="font-size:0.75rem; padding:0.3rem 0.5rem; background:#FEF2F2; border-color:#EF4444; color:#B91C1C;"
+                                            class="pill btn-reset-skill" 
                                             @onclick="() => AdaptiveDifficulty.ResetSkillAsync(cat)">
                                         ↺ Reset
                                     </button>
@@ -421,169 +452,198 @@
                 </div>
             </div>
 
-            <!-- Accessibility & Audio Settings -->
-            <div class="storybook-card">
-                <h3 style="font-size:1.35rem; margin-bottom:1rem; display:flex; align-items:center; gap:0.5rem;">
-                    <span>⚙️</span> Accessibility &amp; Sensory Settings
-                </h3>
+            <!-- Accessibility & Sensory Settings (Balanced 4-Box Grid) -->
+            <div class="storybook-card section-card">
+                <div class="section-card-title-row">
+                    <div class="title-with-desc">
+                        <h3 class="section-card-title">
+                            <span>⚙️</span> Accessibility &amp; Sensory Settings
+                        </h3>
+                        <p class="section-card-subtitle">
+                            Tailor the experience for neurodiversity, low vision, and motor ease with zero sensory stress.
+                        </p>
+                    </div>
+                </div>
 
-                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:1.5rem;">
-                    <div style="display:flex; flex-direction:column; gap:1rem;">
-                        <div class="setting-toggle-row">
-                            <div>
-                                <strong style="display:block; font-size:1.05rem;">Dyslexia-Friendly Font</strong>
-                                <span style="font-size:0.85rem; color:#6B7280;">High-legibility typography with weighted baselines</span>
-                            </div>
-                            <button class="pill" 
-                                    style="background:@(Accessibility.IsDyslexiaFont ? "var(--color-mint)" : "white"); min-width:80px;" 
-                                    type="button"
-                                    @onclick="() => Accessibility.SetDyslexiaFontAsync(!Accessibility.IsDyslexiaFont)">
-                                @(Accessibility.IsDyslexiaFont ? "ON ✓" : "OFF")
-                            </button>
+                <div class="accessibility-categories-grid">
+                    <!-- Category 1: Visual & Dyslexia Support -->
+                    <div class="access-category-card">
+                        <div class="category-header">
+                            <span class="cat-icon">👁️</span>
+                            <h4 class="cat-title">Visual &amp; Typography</h4>
                         </div>
-
-                        <div class="setting-toggle-row">
-                            <div>
-                                <strong style="display:block; font-size:1.05rem;">Colorblind Assistance Mode</strong>
-                                <span style="font-size:0.85rem; color:#6B7280;">High-contrast outlines and accessible text indicators</span>
+                        <div class="access-items-col">
+                            <div class="access-toggle-item">
+                                <div class="access-text-group">
+                                    <strong class="access-title">Dyslexia-Friendly Font</strong>
+                                    <span class="access-desc">Weighted baselines for effortless reading</span>
+                                </div>
+                                <button class="pill toggle-candy-pill @(Accessibility.IsDyslexiaFont ? "pill-on" : "pill-off")" 
+                                        type="button"
+                                        @onclick="() => Accessibility.SetDyslexiaFontAsync(!Accessibility.IsDyslexiaFont)">
+                                    @(Accessibility.IsDyslexiaFont ? "ON ✓" : "OFF")
+                                </button>
                             </div>
-                            <button class="pill" 
-                                    style="background:@(Accessibility.IsColorblindMode ? "var(--color-mint)" : "white"); min-width:80px;" 
-                                    type="button"
-                                    @onclick="() => Accessibility.SetColorblindModeAsync(!Accessibility.IsColorblindMode)">
-                                @(Accessibility.IsColorblindMode ? "ON ✓" : "OFF")
-                            </button>
+
+                            <div class="access-toggle-item">
+                                <div class="access-text-group">
+                                    <strong class="access-title">Colorblind Assistance</strong>
+                                    <span class="access-desc">High-contrast outlines and textural indicators</span>
+                                </div>
+                                <button class="pill toggle-candy-pill @(Accessibility.IsColorblindMode ? "pill-on" : "pill-off")" 
+                                        type="button"
+                                        @onclick="() => Accessibility.SetColorblindModeAsync(!Accessibility.IsColorblindMode)">
+                                    @(Accessibility.IsColorblindMode ? "ON ✓" : "OFF")
+                                </button>
+                            </div>
                         </div>
                     </div>
 
-                    <div style="display:flex; flex-direction:column; gap:1rem;">
-                        <div>
-                            <div style="display:flex; justify-content:space-between; margin-bottom:0.25rem;">
-                                <strong style="font-size:1rem;">Speech Speed (TTS):</strong>
-                                <span style="font-weight:700;">@Accessibility.SpeechRate.ToString("0.0")x</span>
-                            </div>
-                            <input type="range" min="0.6" max="1.3" step="0.1" value="@Accessibility.SpeechRate" 
-                                   @onchange="HandleSpeechSpeedChanged" style="width:100%;" />
-                            <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:#6B7280;">
-                                <span>Slow (0.6x)</span>
-                                <span>Normal (0.9x)</span>
-                                <span>Fast (1.3x)</span>
-                            </div>
+                    <!-- Category 2: Voice & Audio Comfort -->
+                    <div class="access-category-card">
+                        <div class="category-header">
+                            <span class="cat-icon">🔊</span>
+                            <h4 class="cat-title">Voice &amp; Audio Comfort</h4>
                         </div>
-
-                        <div>
-                            <div style="display:flex; justify-content:space-between; margin-bottom:0.25rem;">
-                                <strong style="font-size:1rem;">Master Volume:</strong>
-                                <span style="font-weight:700;">@((int)(Accessibility.MasterVolume * 100))%</span>
+                        <div class="access-items-col">
+                            <div class="slider-setting-group">
+                                <div class="slider-label-row">
+                                    <strong class="access-title">Speech Speed (TTS):</strong>
+                                    <span class="slider-val-badge">@Accessibility.SpeechRate.ToString("0.0")x</span>
+                                </div>
+                                <input type="range" min="0.6" max="1.3" step="0.1" value="@Accessibility.SpeechRate" 
+                                       @onchange="HandleSpeechSpeedChanged" class="custom-storybook-slider" />
+                                <div class="slider-ticks-row">
+                                    <span>Slow (0.6x)</span>
+                                    <span>Normal (0.9x)</span>
+                                    <span>Fast (1.3x)</span>
+                                </div>
                             </div>
-                            <input type="range" min="0" max="1" step="0.05" value="@Accessibility.MasterVolume" 
-                                   @onchange="HandleMasterVolumeChanged" style="width:100%;" />
-                        </div>
-                    </div>
 
-                    <!-- Timers & Neurodivergent Flow Controls -->
-                    <div style="display:flex; flex-direction:column; gap:1rem;">
-                        <div class="setting-toggle-row">
-                            <div>
-                                <strong style="display:block; font-size:1.05rem;">Timer Pace (No Countdown Pressure)</strong>
-                                <span style="font-size:0.85rem; color:#6B7280;">Adjust the calm moving sun timer duration</span>
+                            <div class="slider-setting-group">
+                                <div class="slider-label-row">
+                                    <strong class="access-title">Master Volume:</strong>
+                                    <span class="slider-val-badge">@((int)(Accessibility.MasterVolume * 100))%</span>
+                                </div>
+                                <input type="range" min="0" max="1" step="0.05" value="@Accessibility.MasterVolume" 
+                                       @onchange="HandleMasterVolumeChanged" class="custom-storybook-slider" />
                             </div>
-                            <select class="form-select form-select-sm" 
-                                    style="padding:0.25rem 0.5rem; font-size:0.85rem; border-radius:8px; border:2px solid #CBD5E1;"
-                                    value="@Accessibility.TimerMultiplier.ToString("0.0")"
-                                    @onchange="(e) => HandleTimerMultiplierChanged(e.Value?.ToString())">
-                                <option value="1.0">Standard Sun (1.0x)</option>
-                                <option value="2.0">Extra Time (2.0x)</option>
-                                <option value="0.0">Timers Disabled (0.0x)</option>
-                            </select>
-                        </div>
-
-                        <div class="setting-toggle-row">
-                            <div>
-                                <strong style="display:block; font-size:1.05rem;">ADHD-Friendly Short Bursts</strong>
-                                <span style="font-size:0.85rem; color:#6B7280;">5 questions per round with quick gem progress</span>
-                            </div>
-                            <button class="pill" 
-                                    style="background:@(Accessibility.IsAdhdMode ? "var(--color-mint)" : "white"); min-width:80px;" 
-                                    type="button"
-                                    @onclick="() => Accessibility.SetAdhdModeAsync(!Accessibility.IsAdhdMode)">
-                                @(Accessibility.IsAdhdMode ? "ON ✓" : "OFF")
-                            </button>
                         </div>
                     </div>
 
-                    <!-- Motor Assistance -->
-                    <div style="display:flex; flex-direction:column; gap:1rem;">
-                        <div class="setting-toggle-row">
-                            <div>
-                                <strong style="display:block; font-size:1.05rem;">Hold-to-Confirm Taps</strong>
-                                <span style="font-size:0.85rem; color:#6B7280;">Helps prevent accidental quick taps</span>
-                            </div>
-                            <button class="pill" 
-                                    style="background:@(Accessibility.IsHoldToConfirm ? "var(--color-mint)" : "white"); min-width:80px;" 
-                                    type="button"
-                                    @onclick="() => Accessibility.SetHoldToConfirmAsync(!Accessibility.IsHoldToConfirm)">
-                                @(Accessibility.IsHoldToConfirm ? "ON ✓" : "OFF")
-                            </button>
+                    <!-- Category 3: Calm Pacing & ADHD Support -->
+                    <div class="access-category-card">
+                        <div class="category-header">
+                            <span class="cat-icon">⏱️</span>
+                            <h4 class="cat-title">Calm Pacing &amp; ADHD Support</h4>
                         </div>
-
-                        <div class="setting-toggle-row">
-                            <div>
-                                <strong style="display:block; font-size:1.05rem;">Oversized Tap Targets</strong>
-                                <span style="font-size:0.85rem; color:#6B7280;">Extra large touch targets for easier interaction</span>
+                        <div class="access-items-col">
+                            <div class="access-toggle-item">
+                                <div class="access-text-group">
+                                    <strong class="access-title">Calm Sun Timer</strong>
+                                    <span class="access-desc">Gentle moving sun with zero buzzer anxiety</span>
+                                </div>
+                                <select class="custom-storybook-select" 
+                                        value="@Accessibility.TimerMultiplier.ToString("0.0")"
+                                        @onchange="(e) => HandleTimerMultiplierChanged(e.Value?.ToString())">
+                                    <option value="1.0">Standard Sun (1.0x)</option>
+                                    <option value="2.0">Extra Time (2.0x)</option>
+                                    <option value="0.0">Timers Disabled (0.0x)</option>
+                                </select>
                             </div>
-                            <button class="pill" 
-                                    style="background:@(Accessibility.IsLargeTargets ? "var(--color-mint)" : "white"); min-width:80px;" 
-                                    type="button"
-                                    @onclick="() => Accessibility.SetLargeTargetsAsync(!Accessibility.IsLargeTargets)">
-                                @(Accessibility.IsLargeTargets ? "ON ✓" : "OFF")
-                            </button>
+
+                            <div class="access-toggle-item">
+                                <div class="access-text-group">
+                                    <strong class="access-title">ADHD Short Bursts</strong>
+                                    <span class="access-desc">5-question quick rounds for steady focus</span>
+                                </div>
+                                <button class="pill toggle-candy-pill @(Accessibility.IsAdhdMode ? "pill-on" : "pill-off")" 
+                                        type="button"
+                                        @onclick="() => Accessibility.SetAdhdModeAsync(!Accessibility.IsAdhdMode)">
+                                    @(Accessibility.IsAdhdMode ? "ON ✓" : "OFF")
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Category 4: Motor & Touch Ease -->
+                    <div class="access-category-card">
+                        <div class="category-header">
+                            <span class="cat-icon">👆</span>
+                            <h4 class="cat-title">Motor &amp; Touch Ease</h4>
+                        </div>
+                        <div class="access-items-col">
+                            <div class="access-toggle-item">
+                                <div class="access-text-group">
+                                    <strong class="access-title">Hold-to-Confirm Taps</strong>
+                                    <span class="access-desc">Prevents accidental unintended clicks</span>
+                                </div>
+                                <button class="pill toggle-candy-pill @(Accessibility.IsHoldToConfirm ? "pill-on" : "pill-off")" 
+                                        type="button"
+                                        @onclick="() => Accessibility.SetHoldToConfirmAsync(!Accessibility.IsHoldToConfirm)">
+                                    @(Accessibility.IsHoldToConfirm ? "ON ✓" : "OFF")
+                                </button>
+                            </div>
+
+                            <div class="access-toggle-item">
+                                <div class="access-text-group">
+                                    <strong class="access-title">Oversized Tap Targets</strong>
+                                    <span class="access-desc">Expands touch targets for easier interaction</span>
+                                </div>
+                                <button class="pill toggle-candy-pill @(Accessibility.IsLargeTargets ? "pill-on" : "pill-off")" 
+                                        type="button"
+                                        @onclick="() => Accessibility.SetLargeTargetsAsync(!Accessibility.IsLargeTargets)">
+                                    @(Accessibility.IsLargeTargets ? "ON ✓" : "OFF")
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
 
             <!-- Weekly Garden League & Classroom Settings -->
-            <div class="storybook-card" style="background:#FFFDF7; border:3px solid #FFD166;">
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem;">
-                    <div>
-                        <h3 style="font-size:1.35rem; margin:0 0 0.25rem 0; display:flex; align-items:center; gap:0.5rem; color:#1E2A4A;">
+            <div class="storybook-card section-card league-section-card">
+                <div class="section-card-title-row">
+                    <div class="title-with-desc">
+                        <h3 class="section-card-title">
                             <span>🌻</span> Weekly Garden League &amp; Private Rooms
                         </h3>
-                        <p style="margin:0; font-size:0.92rem; color:#64748B;">
+                        <p class="section-card-subtitle">
                             Effort-based learning encouragement inside private family or classroom rooms. No strangers, no public rankings, and 150 daily cap.
                         </p>
                     </div>
 
-                    <button class="pill" 
-                            style="background:@(leagueProfile?.IsEnabled == true ? "var(--color-mint)" : "white"); min-width:90px; font-weight:800;" 
+                    <button class="pill toggle-candy-pill @(leagueProfile?.IsEnabled == true ? "pill-on" : "pill-off")" 
                             type="button"
                             @onclick="ToggleLeagueEnabledAsync">
-                        @(leagueProfile?.IsEnabled == true ? "ENABLED ✓" : "OFF")
+                        @(leagueProfile?.IsEnabled == true ? "ENABLED ✓" : "DISABLED")
                     </button>
                 </div>
 
                 @if (leagueProfile?.IsEnabled == true)
                 {
-                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:1rem; margin-bottom:1.5rem;">
+                    <div class="league-controls-grid">
                         <!-- Safe Profile Identity -->
-                        <div style="background:#F8FAFC; border:2px solid #CBD5E1; border-radius:16px; padding:1rem;">
-                            <strong style="display:block; margin-bottom:0.5rem; color:#1E2A4A;">Child Display Identity (Non-Identifiable)</strong>
-                            <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.75rem;">
-                                <span style="font-size:2rem; background:@(currentAvatar?.ColorHex ?? "#FF9F43"); padding:0.3rem 0.5rem; border-radius:12px; border:2px solid #1E2A4A;">
+                        <div class="league-box">
+                            <div class="league-box-header">
+                                <span class="box-badge-icon">🦊</span>
+                                <strong class="box-badge-title">Child Display Identity</strong>
+                            </div>
+                            <div class="identity-profile-row">
+                                <span class="avatar-badge" style="background:@(currentAvatar?.ColorHex ?? "#FF9F43");">
                                     @(currentAvatar?.Emoji ?? "🦊")
                                 </span>
                                 <div>
-                                    <div style="font-size:1.1rem; font-weight:800; color:#1E2A4A;">@leagueProfile.DisplayName</div>
-                                    <span style="font-size:0.8rem; color:#64748B;">Safe Word List (No real name)</span>
+                                    <div class="identity-name">@leagueProfile.DisplayName</div>
+                                    <span class="identity-badge-sub">Safe Word List (No real name)</span>
                                 </div>
                             </div>
 
-                            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-                                <button class="btn-story btn-story-yellow" style="padding:0.4rem 0.8rem; font-size:0.85rem;" @onclick="RegenerateSafeNameAsync">
+                            <div class="identity-actions-row">
+                                <button class="storybook-btn btn-safe-name" @onclick="RegenerateSafeNameAsync">
                                     🎲 New Safe Name
                                 </button>
-                                <select class="form-select form-select-sm" style="width:auto; font-size:0.85rem; border-radius:8px; border:2px solid #CBD5E1;"
+                                <select class="custom-storybook-select avatar-select"
                                         value="@leagueProfile.AvatarId"
                                         @onchange="(e) => ChangeAvatarAsync(e.Value?.ToString())">
                                     @foreach (var av in PresetAvatars.All)
@@ -595,35 +655,38 @@
                         </div>
 
                         <!-- Private Room Code -->
-                        <div style="background:#F8FAFC; border:2px solid #CBD5E1; border-radius:16px; padding:1rem;">
-                            <strong style="display:block; margin-bottom:0.5rem; color:#1E2A4A;">Current Private Room</strong>
+                        <div class="league-box">
+                            <div class="league-box-header">
+                                <span class="box-badge-icon">🔑</span>
+                                <strong class="box-badge-title">Current Private Room</strong>
+                            </div>
                             @if (!string.IsNullOrEmpty(leagueProfile.CurrentRoomCode))
                             {
-                                <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.5rem;">
-                                    <span class="pill" style="background:#FFF9DB; border-color:#F59E0B; font-size:1.2rem; font-weight:800; letter-spacing:2px;">
+                                <div class="room-active-row">
+                                    <span class="pill room-code-badge">
                                         @leagueProfile.CurrentRoomCode
                                     </span>
-                                    <button class="btn-story btn-story-coral" style="padding:0.3rem 0.6rem; font-size:0.8rem;" @onclick="LeaveRoomAsync">
+                                    <button class="storybook-btn btn-leave-room" @onclick="LeaveRoomAsync">
                                         Leave Room
                                     </button>
                                 </div>
-                                <span style="font-size:0.82rem; color:#64748B; display:block;">Share this 6-character code with family members or classmates.</span>
+                                <span class="room-share-note">Share this 6-character code with family members or classmates.</span>
                             }
                             else
                             {
-                                <div style="display:flex; gap:0.5rem; margin-bottom:0.5rem;">
-                                    <input type="text" maxlength="6" placeholder="6-char code" 
-                                           style="text-transform:uppercase; font-weight:800; letter-spacing:2px; padding:0.4rem 0.6rem; border-radius:8px; border:2px solid #CBD5E1; width:130px;"
+                                <div class="room-join-row">
+                                    <input type="text" maxlength="6" placeholder="CODE" 
+                                           class="room-code-input"
                                            @bind="roomCodeInput" />
-                                    <button class="btn-story btn-story-mint" style="padding:0.4rem 0.8rem; font-size:0.85rem;" @onclick="JoinRoomAsync">
+                                    <button class="storybook-btn btn-join-room" @onclick="JoinRoomAsync">
                                         Join
                                     </button>
                                 </div>
-                                <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-                                    <button class="btn-story btn-story-yellow" style="padding:0.3rem 0.6rem; font-size:0.8rem;" @onclick="() => CreateRoomAsync(false)">
+                                <div class="room-create-row">
+                                    <button class="storybook-btn btn-create-family" @onclick="() => CreateRoomAsync(false)">
                                         + Family Room
                                     </button>
-                                    <button class="btn-story btn-story-blue" style="padding:0.3rem 0.6rem; font-size:0.8rem;" @onclick="() => CreateRoomAsync(true)">
+                                    <button class="storybook-btn btn-create-teacher" @onclick="() => CreateRoomAsync(true)">
                                         🏫 Teacher Room
                                     </button>
                                 </div>
@@ -631,28 +694,31 @@
                         </div>
 
                         <!-- Parent Oversight Metrics (Exact Rank) -->
-                        <div style="background:#F0FDF4; border:2px solid #86EFAC; border-radius:16px; padding:1rem;">
-                            <strong style="display:block; margin-bottom:0.5rem; color:#14532D;">Parent League Metrics</strong>
-                            <div style="display:flex; justify-content:space-between; margin-bottom:0.25rem; font-size:0.9rem;">
+                        <div class="league-box league-box-metrics">
+                            <div class="league-box-header">
+                                <span class="box-badge-icon">🏆</span>
+                                <strong class="box-badge-title">Parent League Metrics</strong>
+                            </div>
+                            <div class="metric-row">
                                 <span>Weekly Points:</span>
                                 <strong>@leagueProfile.WeeklyPoints pts</strong>
                             </div>
-                            <div style="display:flex; justify-content:space-between; margin-bottom:0.25rem; font-size:0.9rem;">
+                            <div class="metric-row">
                                 <span>Today's Points (Max 150):</span>
                                 <strong>@leagueProfile.TodayPoints / 150 pts</strong>
                             </div>
-                            <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem; font-size:0.9rem;">
+                            <div class="metric-row">
                                 <span>Exact Position in Room:</span>
                                 <strong>@(leagueSummary?.CurrentUserEntry?.Rank > 0 ? $"Rank #{leagueSummary.CurrentUserEntry.Rank} of {leagueSummary.TotalMembers}" : "Practicing")</strong>
                             </div>
 
                             <!-- Under-13 Rank Shield Toggle -->
-                            <div class="setting-toggle-row" style="background:#FFFFFF; padding:0.4rem 0.6rem; margin-top:0.5rem;">
+                            <div class="star-shield-toggle-card">
                                 <div>
-                                    <strong style="font-size:0.88rem; display:block;">Under-13 Star Shield</strong>
-                                    <span style="font-size:0.75rem; color:#64748B;">Hides all rank numbers from child view</span>
+                                    <strong class="shield-title">Under-13 Star Shield</strong>
+                                    <span class="shield-desc">Hides all rank numbers from child view</span>
                                 </div>
-                                <button class="pill" style="background:@(leagueProfile.IsUnder13 ? "var(--color-mint)" : "white"); min-width:65px; font-size:0.75rem;"
+                                <button class="pill toggle-candy-pill @(leagueProfile.IsUnder13 ? "pill-on" : "pill-off")"
                                         type="button"
                                         @onclick="ToggleUnder13Async">
                                     @(leagueProfile.IsUnder13 ? "PROTECTED ✓" : "OFF")
@@ -662,22 +728,22 @@
                     </div>
 
                     <!-- 8-Week History Chart inside Parent Dashboard -->
-                    <div style="margin-bottom:1.5rem;">
+                    <div class="growth-chart-wrapper">
                         <WeeklyGrowthChart PointsHistory="leagueProfile.PastWeeklyScores" />
                     </div>
 
                     <!-- Teacher Classroom Mode Section (If Room is Classroom) -->
                     @if (leagueSummary != null && leagueSummary.ClassTargetGoal > 0)
                     {
-                        <div style="background:#F8FAFC; border:2px dashed #94A3B8; border-radius:16px; padding:1rem; margin-bottom:1.5rem;">
-                            <h4 style="margin:0 0 0.5rem 0; font-size:1.1rem; color:#1E2A4A;">🏫 Classroom Mode &amp; Group Goal</h4>
-                            <p style="margin:0 0 0.75rem 0; font-size:0.88rem; color:#64748B;">
+                        <div class="classroom-goal-card">
+                            <h4 class="classroom-goal-title">🏫 Classroom Mode &amp; Group Goal</h4>
+                            <p class="classroom-goal-desc">
                                 Collaborative class progress toward @leagueSummary.ClassTargetGoal points. Names are fully anonymized with child-safe display names.
                             </p>
-                            <div style="height:14px; background:#E2E8F0; border-radius:7px; overflow:hidden; border:1px solid #CBD5E1; margin-bottom:0.5rem;">
-                                <div style="height:100%; width:@(Math.Min(100, (int)Math.Round((double)leagueSummary.ClassTotalPoints / leagueSummary.ClassTargetGoal * 100)))%; background:linear-gradient(90deg, #38BDF8, #22C55E); border-radius:7px;"></div>
+                            <div class="classroom-bar-track">
+                                <div class="classroom-bar-fill" style="width: @(Math.Min(100, (int)Math.Round((double)leagueSummary.ClassTotalPoints / leagueSummary.ClassTargetGoal * 100)))%;"></div>
                             </div>
-                            <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:700; color:#475569;">
+                            <div class="classroom-bar-labels">
                                 <span>Class Total: @leagueSummary.ClassTotalPoints pts</span>
                                 <span>Target: @leagueSummary.ClassTargetGoal pts</span>
                             </div>
@@ -685,23 +751,23 @@
                     }
 
                     <!-- Delete All League Data & Opt-Out -->
-                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; padding-top:1rem; border-top:2px dashed #E2E8F0;">
+                    <div class="delete-league-row">
                         <div>
-                            <strong style="color:#DC2626; display:block; font-size:0.95rem;">Delete All League Data</strong>
-                            <span style="font-size:0.82rem; color:#64748B;">Removes child from rooms and purges all weekly score records locally and remotely.</span>
+                            <strong class="delete-league-title">Delete All League Data</strong>
+                            <span class="delete-league-desc">Removes child from rooms and purges all weekly score records locally and remotely.</span>
                         </div>
-                        <button class="btn-story btn-story-coral" style="padding:0.4rem 0.9rem; font-size:0.85rem;" @onclick="DeleteLeagueDataAsync">
+                        <button class="storybook-btn btn-delete-danger" @onclick="DeleteLeagueDataAsync">
                             🗑️ Delete League Data
                         </button>
                     </div>
                 }
 
                 <!-- Plain-Language Privacy Notice for Parents -->
-                <div style="margin-top:1.25rem; padding:0.9rem; background:#FEF3C7; border:2px solid #F59E0B; border-radius:14px;">
-                    <strong style="display:block; font-size:0.9rem; color:#92400E; margin-bottom:0.35rem;">
-                        🛡️ Weekly League Privacy &amp; Ethics Guarantee (DPDP Act 2023 &amp; COPPA Compliant):
+                <div class="league-privacy-guarantee-card">
+                    <strong class="privacy-guarantee-title">
+                        <span>🛡️</span> Weekly League Privacy &amp; Ethics Guarantee (DPDP Act 2023 &amp; COPPA Compliant)
                     </strong>
-                    <ul style="margin:0; padding-left:1.2rem; font-size:0.83rem; color:#78350F; line-height:1.5;">
+                    <ul class="privacy-guarantee-list">
                         <li><strong>No Stranger Rankings:</strong> Children participate only in rooms explicitly joined by code (family or classroom).</li>
                         <li><strong>Zero Personal Identification:</strong> Names are random combinations (e.g. 'Brave Panda 42'). Real names, chat, and messaging are strictly absent.</li>
                         <li><strong>Effort-Based &amp; Daily Cap:</strong> Points reward completed rounds and streak practice, never speed. A strict 150 daily cap discourages addictive binge play.</li>
@@ -717,110 +783,319 @@
     .parent-dashboard-container {
         display: flex;
         flex-direction: column;
-        gap: clamp(1rem, 2.5vw, 1.5rem);
-        max-width: 980px;
+        gap: 1.5rem;
+        max-width: 1040px;
         margin: 0 auto;
-        padding-bottom: 2.5rem;
+        padding-bottom: 3rem;
         width: 100%;
         box-sizing: border-box;
     }
 
+    /* Hero Header */
     .dashboard-hero {
-        background: var(--color-storybook-ink);
-        color: white;
+        background: #FFFDF7;
+        border: 4px solid #2B2D42;
+        border-radius: 28px;
+        box-shadow: 0 8px 0 #2B2D42;
+        padding: 1.5rem 1.75rem;
     }
 
+    .hero-flex-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1.25rem;
+    }
+
+    .hero-title-badge {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .hero-icon {
+        font-size: 2.8rem;
+        background: #FEF3C7;
+        border: 3px solid #2B2D42;
+        border-radius: 20px;
+        width: 64px;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 0 #2B2D42;
+        flex-shrink: 0;
+    }
+
+    .hero-title {
+        font-size: 1.85rem;
+        margin: 0 0 0.35rem 0;
+        color: #2B2D42;
+        font-weight: 900;
+        letter-spacing: -0.5px;
+    }
+
+    .hero-sub-text {
+        font-size: 0.98rem;
+        color: #475569;
+        margin: 0;
+        line-height: 1.45;
+    }
+
+    .hero-actions-row {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-hero-pill {
+        padding: 0.55rem 1.15rem;
+        font-weight: 800;
+        font-size: 0.92rem;
+        border: 2.5px solid #2B2D42;
+        box-shadow: 0 3px 0 #2B2D42;
+        cursor: pointer;
+        text-decoration: none;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-hero-pill:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 0 #2B2D42;
+    }
+
+    .btn-hero-pill:active {
+        transform: translateY(2px);
+        box-shadow: 0 1px 0 #2B2D42;
+    }
+
+    .pill-classroom {
+        background: #E0F2FE;
+        color: #0369A1;
+        border-color: #0284C7;
+    }
+
+    .pill-lock {
+        background: #FFE4E6;
+        color: #E11D48;
+        border-color: #E11D48;
+    }
+
+    .pill-back {
+        background: #FEF3C7;
+        color: #92400E;
+        border-color: #D97706;
+    }
+
+    /* Generic Section Cards */
+    .section-card {
+        background: #FFFDF7;
+        border: 4px solid #2B2D42;
+        border-radius: 28px;
+        box-shadow: 0 8px 0 #2B2D42;
+        padding: 1.5rem 1.75rem;
+    }
+
+    .section-card-title-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .title-with-icon-group {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+    }
+
+    .section-icon {
+        font-size: 2.4rem;
+        flex-shrink: 0;
+    }
+
+    .section-card-title {
+        font-size: 1.45rem;
+        font-weight: 900;
+        color: #2B2D42;
+        margin: 0 0 0.25rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .section-card-subtitle {
+        font-size: 0.92rem;
+        color: #64748B;
+        margin: 0;
+        font-weight: 600;
+    }
+
+    /* Narrative Story Card */
     .weekly-narrative-card {
         background: linear-gradient(135deg, #FFFDF7 0%, #FEF9C3 100%);
-        border: var(--border-ink-thick);
+        border: 4px solid #2B2D42;
+        border-radius: 28px;
+        box-shadow: 0 8px 0 #2B2D42;
+        padding: 1.5rem 1.75rem;
+    }
+
+    .narrative-quote-box {
+        background: #FFFFFF;
+        border: 2.5px solid #2B2D42;
+        border-radius: 18px;
+        padding: 1.15rem 1.25rem;
+        margin-bottom: 1.25rem;
+        box-shadow: 0 3px 0 #2B2D42;
     }
 
     .narrative-body-text {
         font-size: 1.05rem;
         line-height: 1.6;
         color: #334155;
-        margin: 0 0 1rem 0;
+        margin: 0;
         font-weight: 600;
     }
 
-    .narrative-highlights-row {
+    .narrative-highlights-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 0.85rem;
+    }
+
+    .highlight-stat-card {
         display: flex;
-        flex-wrap: wrap;
-        gap: 0.6rem;
+        align-items: center;
+        gap: 0.75rem;
+        background: #FFFFFF;
+        border: 2px solid #2B2D42;
+        border-radius: 16px;
+        padding: 0.75rem 1rem;
+        box-shadow: 0 3px 0 #2B2D42;
     }
 
-    .highlight-pill {
-        background: white;
-        border: 2px solid var(--color-storybook-ink);
-        border-radius: var(--border-radius-pill);
-        padding: 0.3rem 0.85rem;
-        font-size: 0.86rem;
+    .stat-icon {
+        font-size: 1.8rem;
+    }
+
+    .stat-label {
+        display: block;
+        font-size: 0.75rem;
         font-weight: 700;
-        color: var(--color-storybook-ink);
-        box-shadow: 0 2px 0 var(--color-storybook-ink);
+        color: #64748B;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
     }
 
-    /* Living Skill Map Outcome Grid */
+    .stat-value {
+        font-size: 0.95rem;
+        color: #2B2D42;
+        font-weight: 900;
+    }
+
+    /* Living Skill Map */
+    .btn-garden-pill {
+        background: #DCFCE7;
+        border: 2.5px solid #16A34A;
+        color: #15803D;
+        font-weight: 800;
+        text-decoration: none;
+        padding: 0.5rem 1.1rem;
+        box-shadow: 0 3px 0 #16A34A;
+        transition: transform 0.15s ease;
+    }
+
+    .btn-garden-pill:hover {
+        transform: translateY(-2px);
+    }
+
     .outcome-areas-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-        gap: 1rem;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.15rem;
     }
 
     .outcome-card {
         background: #FFFFFF;
-        border: var(--border-ink-thick);
-        border-radius: var(--border-radius-md);
-        padding: 1rem;
-        box-shadow: var(--shadow-chunky-sm);
+        border: 3px solid #2B2D42;
+        border-radius: 20px;
+        padding: 1.15rem;
+        box-shadow: 0 4px 0 #2B2D42;
         display: flex;
         flex-direction: column;
-        gap: 0.6rem;
+        gap: 0.75rem;
+        transition: transform 0.15s ease;
     }
+
+    .outcome-card:hover {
+        transform: translateY(-2px);
+    }
+
+    .outcome-cognitive { background: #FAF5FF; border-color: #8B5CF6; }
+    .outcome-academic  { background: #F0F9FF; border-color: #0284C7; }
+    .outcome-social    { background: #FFF7ED; border-color: #EA580C; }
+    .outcome-emotional { background: #FEFCE8; border-color: #CA8A04; }
+    .outcome-creativity{ background: #FDF2F8; border-color: #DB2777; }
+    .outcome-lifeskills{ background: #F0FDF4; border-color: #16A34A; }
 
     .outcome-card-header {
         display: flex;
         align-items: center;
-        gap: 0.65rem;
+        gap: 0.75rem;
     }
 
     .outcome-emoji {
-        font-size: 1.8rem;
+        font-size: 2.2rem;
     }
 
     .outcome-name {
         margin: 0;
-        font-size: 1.05rem;
-        font-weight: 800;
-        color: var(--color-storybook-ink);
+        font-size: 1.15rem;
+        font-weight: 900;
+        color: #2B2D42;
     }
 
     .outcome-badge {
+        display: inline-block;
         font-size: 0.78rem;
-        font-weight: 700;
-        color: #64748B;
+        font-weight: 800;
+        background: #FFFFFF;
+        border: 1.5px solid #2B2D42;
+        border-radius: 8px;
+        padding: 0.1rem 0.5rem;
+        margin-top: 0.2rem;
+        color: #475569;
     }
 
     .outcome-bar-track {
-        height: 10px;
-        background: #F1F5F9;
-        border: 1.5px solid var(--color-storybook-ink);
-        border-radius: 5px;
+        height: 12px;
+        background: #FFFFFF;
+        border: 2px solid #2B2D42;
+        border-radius: 6px;
         overflow: hidden;
     }
 
     .outcome-bar-fill {
         height: 100%;
-        background: var(--color-warm-gold);
         border-radius: 4px;
         transition: width 0.4s ease;
     }
 
+    .fill-cognitive { background: linear-gradient(90deg, #C084FC, #9333EA); }
+    .fill-academic  { background: linear-gradient(90deg, #38BDF8, #0284C7); }
+    .fill-social    { background: linear-gradient(90deg, #FB923C, #EA580C); }
+    .fill-emotional { background: linear-gradient(90deg, #FDE047, #EAB308); }
+    .fill-creativity{ background: linear-gradient(90deg, #F472B6, #DB2777); }
+    .fill-lifeskills{ background: linear-gradient(90deg, #4ADE80, #16A34A); }
+
     .outcome-skills-list {
         display: flex;
         flex-direction: column;
-        gap: 0.25rem;
-        font-size: 0.82rem;
+        gap: 0.35rem;
+        font-size: 0.85rem;
         font-weight: 700;
         color: #475569;
     }
@@ -832,60 +1107,968 @@
     }
 
     .skill-points {
-        font-size: 0.75rem;
-        color: #94A3B8;
+        font-size: 0.78rem;
+        font-weight: 800;
+        color: #64748B;
+        background: rgba(255, 255, 255, 0.7);
+        padding: 0.1rem 0.4rem;
+        border-radius: 6px;
     }
 
-    /* Wellbeing settings grid */
+    .skill-sprout-hint {
+        font-size: 0.82rem;
+        color: #94A3B8;
+        font-style: italic;
+    }
+
+    /* Wellbeing Settings Grid */
     .wellbeing-settings-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-        gap: 1rem;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.15rem;
+    }
+
+    @@media (max-width: 768px) {
+        .wellbeing-settings-grid {
+            grid-template-columns: 1fr;
+        }
     }
 
     .setting-item-box {
-        background: #F8FAFC;
-        border: 2px solid var(--color-storybook-ink);
-        border-radius: var(--border-radius-sm);
-        padding: 0.85rem;
-        box-shadow: 0 2px 0 var(--color-storybook-ink);
-    }
-
-    .time-input {
-        font-family: var(--font-body);
-        font-size: 0.9rem;
-        padding: 0.25rem 0.5rem;
-        border: 2px solid var(--color-storybook-ink);
-        border-radius: var(--border-radius-sm);
-    }
-
-    .active-mode-pill {
-        background: var(--color-sunny-yellow) !important;
-        border-color: var(--color-warm-gold) !important;
-        font-weight: 800 !important;
-    }
-
-    .setting-toggle-row {
+        background: #FFFFFF;
+        border: 3px solid #2B2D42;
+        border-radius: 20px;
+        padding: 1.15rem;
+        box-shadow: 0 4px 0 #2B2D42;
         display: flex;
+        flex-direction: column;
         justify-content: space-between;
-        align-items: center;
-        padding: 0.75rem 0.85rem;
-        border: 2px solid var(--color-storybook-ink);
-        border-radius: var(--border-radius-sm);
-        background: #F8FAFC;
-        box-shadow: 0 2px 0 var(--color-storybook-ink);
         gap: 0.75rem;
     }
 
-    .setting-toggle-row button {
-        min-height: var(--tap-min);
-        min-width: 80px;
+    .setting-header-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.5rem;
     }
 
-    @@media (max-width: 599px) {
-        .narrative-highlights-row {
-            flex-direction: column;
+    .setting-title {
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: #2B2D42;
+    }
+
+    .setting-subtext {
+        font-size: 0.82rem;
+        color: #64748B;
+        display: block;
+    }
+
+    .budget-badge {
+        font-weight: 900;
+        font-size: 0.95rem;
+        color: #0284C7;
+        background: #E0F2FE;
+        border: 2px solid #0284C7;
+        border-radius: 10px;
+        padding: 0.2rem 0.6rem;
+    }
+
+    .custom-storybook-slider {
+        width: 100%;
+        accent-color: #F59E0B;
+        cursor: pointer;
+        height: 8px;
+    }
+
+    .slider-ticks-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.78rem;
+        color: #64748B;
+        font-weight: 700;
+    }
+
+    .toggle-candy-pill {
+        min-width: 82px;
+        padding: 0.4rem 0.85rem;
+        font-weight: 900;
+        font-size: 0.88rem;
+        border: 2.5px solid #2B2D42;
+        box-shadow: 0 3px 0 #2B2D42;
+        cursor: pointer;
+        transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .pill-on {
+        background: #BBF7D0 !important;
+        color: #14532D !important;
+        border-color: #15803D !important;
+        box-shadow: 0 3px 0 #15803D !important;
+    }
+
+    .pill-off {
+        background: #F1F5F9 !important;
+        color: #475569 !important;
+    }
+
+    .time-inputs-row {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .time-capsule {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        background: #F8FAFC;
+        border: 2px solid #2B2D42;
+        border-radius: 12px;
+        padding: 0.4rem 0.65rem;
+        flex: 1;
+        min-width: 125px;
+    }
+
+    .time-label {
+        font-size: 0.85rem;
+        font-weight: 800;
+        color: #475569;
+    }
+
+    .time-input {
+        font-family: inherit;
+        font-size: 0.92rem;
+        font-weight: 800;
+        padding: 0.2rem;
+        border: none;
+        background: transparent;
+        color: #1E293B;
+        outline: none;
+    }
+
+    .coplay-pills-row {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .coplay-pill {
+        background: #F8FAFC;
+        border: 2px solid #2B2D42;
+        border-radius: 14px;
+        color: #334155;
+        font-weight: 800;
+        font-size: 0.88rem;
+        padding: 0.55rem 0.95rem;
+        cursor: pointer;
+        box-shadow: 0 2px 0 #2B2D42;
+        transition: all 0.15s ease;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .coplay-pill:hover {
+        background: #FFFBEB;
+        transform: translateY(-1px);
+    }
+
+    .coplay-pill-active {
+        background: #FEF08A !important;
+        border-color: #D97706 !important;
+        color: #92400E !important;
+        box-shadow: 0 3px 0 #D97706 !important;
+        transform: translateY(-1px);
+    }
+
+    .coplay-check {
+        font-weight: 900;
+        color: #B45309;
+        font-size: 1rem;
+    }
+
+    .data-actions-row {
+        display: flex;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-export {
+        font-size: 0.88rem !important;
+        padding: 0.55rem 1rem !important;
+        background: #E0F2FE;
+        color: #0369A1;
+        border: 2.5px solid #0284C7;
+        box-shadow: 0 3px 0 #0284C7;
+        text-decoration: none;
+        font-weight: 800;
+        border-radius: 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    .btn-wipe {
+        font-size: 0.88rem !important;
+        padding: 0.55rem 1rem !important;
+        background: #FFE4E6;
+        color: #BE123C;
+        border: 2.5px solid #E11D48;
+        box-shadow: 0 3px 0 #E11D48;
+        font-weight: 800;
+        border-radius: 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        cursor: pointer;
+    }
+
+    /* Accessibility 4-Category Grid */
+    .accessibility-categories-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.25rem;
+    }
+
+    @@media (max-width: 768px) {
+        .accessibility-categories-grid {
+            grid-template-columns: 1fr;
         }
+    }
+
+    .access-category-card {
+        background: #FFFFFF;
+        border: 3px solid #2B2D42;
+        border-radius: 20px;
+        padding: 1.25rem;
+        box-shadow: 0 4px 0 #2B2D42;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .category-header {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        padding-bottom: 0.65rem;
+        border-bottom: 2px dashed #E2E8F0;
+    }
+
+    .cat-icon {
+        font-size: 1.6rem;
+    }
+
+    .cat-title {
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 900;
+        color: #2B2D42;
+    }
+
+    .access-items-col {
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+    }
+
+    .access-toggle-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #F8FAFC;
+        border: 2px solid #2B2D42;
+        border-radius: 16px;
+        padding: 0.85rem 1rem;
+        box-shadow: 0 2px 0 #2B2D42;
+        gap: 0.75rem;
+    }
+
+    .access-text-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+    }
+
+    .access-title {
+        font-size: 0.95rem;
+        font-weight: 800;
+        color: #2B2D42;
+    }
+
+    .access-desc {
+        font-size: 0.8rem;
+        color: #64748B;
+        line-height: 1.35;
+    }
+
+    .slider-setting-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        background: #F8FAFC;
+        border: 2px solid #2B2D42;
+        border-radius: 16px;
+        padding: 0.85rem 1rem;
+        box-shadow: 0 2px 0 #2B2D42;
+    }
+
+    .slider-label-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .slider-val-badge {
+        font-weight: 900;
+        font-size: 0.88rem;
+        color: #0369A1;
+        background: #E0F2FE;
+        padding: 0.15rem 0.5rem;
+        border-radius: 8px;
+    }
+
+    .custom-storybook-select {
+        font-family: inherit;
+        font-size: 0.88rem;
+        font-weight: 800;
+        padding: 0.45rem 0.75rem;
+        border: 2.5px solid #2B2D42;
+        border-radius: 12px;
+        background: #FFFFFF;
+        color: #2B2D42;
+        box-shadow: 0 2px 0 #2B2D42;
+        cursor: pointer;
+        outline: none;
+    }
+
+    /* Weekly League Section */
+    .league-section-card {
+        border-color: #F59E0B;
+    }
+
+    .league-controls-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.15rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .league-box {
+        background: #FFFFFF;
+        border: 3px solid #2B2D42;
+        border-radius: 20px;
+        padding: 1.15rem;
+        box-shadow: 0 4px 0 #2B2D42;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .league-box-header {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .box-badge-icon {
+        font-size: 1.3rem;
+    }
+
+    .box-badge-title {
+        font-size: 1rem;
+        font-weight: 900;
+        color: #2B2D42;
+    }
+
+    .identity-profile-row {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        background: #F8FAFC;
+        border: 2px solid #2B2D42;
+        border-radius: 16px;
+        padding: 0.75rem 0.9rem;
+    }
+
+    .avatar-badge {
+        font-size: 2rem;
+        border: 2.5px solid #2B2D42;
+        border-radius: 14px;
+        width: 52px;
+        height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 0 #2B2D42;
+    }
+
+    .identity-name {
+        font-size: 1.15rem;
+        font-weight: 900;
+        color: #2B2D42;
+    }
+
+    .identity-badge-sub {
+        font-size: 0.78rem;
+        color: #64748B;
+        font-weight: 700;
+    }
+
+    .identity-actions-row {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+    }
+
+    .btn-safe-name {
+        background: #FEF08A;
+        border: 2.5px solid #2B2D42;
+        border-radius: 12px;
+        padding: 0.45rem 0.85rem;
+        font-weight: 800;
+        font-size: 0.85rem;
+        color: #2B2D42;
+        box-shadow: 0 2px 0 #2B2D42;
+        cursor: pointer;
+    }
+
+    .room-active-row {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .room-code-badge {
+        background: #FEF08A;
+        border: 2.5px solid #2B2D42;
+        font-size: 1.25rem;
+        font-weight: 900;
+        letter-spacing: 3px;
+        padding: 0.35rem 0.85rem;
+        box-shadow: 0 2px 0 #2B2D42;
+    }
+
+    .btn-leave-room {
+        background: #FFE4E6;
+        color: #E11D48;
+        border: 2px solid #E11D48;
+        border-radius: 10px;
+        padding: 0.35rem 0.75rem;
+        font-weight: 800;
+        font-size: 0.82rem;
+        cursor: pointer;
+    }
+
+    .room-share-note {
+        font-size: 0.82rem;
+        color: #64748B;
+        line-height: 1.4;
+    }
+
+    .room-join-row {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+    }
+
+    .room-code-input {
+        font-family: inherit;
+        font-size: 1.05rem;
+        font-weight: 900;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        text-align: center;
+        padding: 0.45rem 0.75rem;
+        border: 2.5px solid #2B2D42;
+        border-radius: 12px;
+        background: #FFFFFF;
+        width: 140px;
+        box-shadow: 0 2px 0 #2B2D42;
+        outline: none;
+    }
+
+    .btn-join-room {
+        background: #BBF7D0;
+        border: 2.5px solid #16A34A;
+        color: #14532D;
+        font-weight: 900;
+        font-size: 0.92rem;
+        padding: 0.45rem 1rem;
+        border-radius: 12px;
+        box-shadow: 0 2px 0 #16A34A;
+        cursor: pointer;
+    }
+
+    .room-create-row {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-create-family {
+        background: #FEF08A;
+        border: 2px solid #2B2D42;
+        border-radius: 10px;
+        padding: 0.35rem 0.75rem;
+        font-weight: 800;
+        font-size: 0.82rem;
+        cursor: pointer;
+    }
+
+    .btn-create-teacher {
+        background: #E0F2FE;
+        border: 2px solid #0284C7;
+        color: #0369A1;
+        border-radius: 10px;
+        padding: 0.35rem 0.75rem;
+        font-weight: 800;
+        font-size: 0.82rem;
+        cursor: pointer;
+    }
+
+    .metric-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.9rem;
+        color: #334155;
+        padding: 0.2rem 0;
+    }
+
+    .star-shield-toggle-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #F0FDF4;
+        border: 2px solid #16A34A;
+        border-radius: 14px;
+        padding: 0.55rem 0.75rem;
+        margin-top: 0.4rem;
+        gap: 0.5rem;
+    }
+
+    .shield-title {
+        font-size: 0.85rem;
+        display: block;
+        color: #14532D;
+    }
+
+    .shield-desc {
+        font-size: 0.75rem;
+        color: #166534;
+    }
+
+    .growth-chart-wrapper {
+        margin-bottom: 1.5rem;
+    }
+
+    .classroom-goal-card {
+        background: #F8FAFC;
+        border: 2.5px dashed #64748B;
+        border-radius: 20px;
+        padding: 1.15rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .classroom-goal-title {
+        margin: 0 0 0.35rem 0;
+        font-size: 1.15rem;
+        font-weight: 900;
+        color: #2B2D42;
+    }
+
+    .classroom-goal-desc {
+        font-size: 0.88rem;
+        color: #64748B;
+        margin: 0 0 0.75rem 0;
+    }
+
+    .classroom-bar-track {
+        height: 14px;
+        background: #E2E8F0;
+        border: 2px solid #2B2D42;
+        border-radius: 7px;
+        overflow: hidden;
+        margin-bottom: 0.5rem;
+    }
+
+    .classroom-bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #38BDF8, #22C55E);
+        border-radius: 5px;
+    }
+
+    .classroom-bar-labels {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.82rem;
+        font-weight: 800;
+        color: #475569;
+    }
+
+    .delete-league-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding-top: 1.15rem;
+        border-top: 2px dashed #CBD5E1;
+        margin-bottom: 1.25rem;
+    }
+
+    .delete-league-title {
+        color: #DC2626;
+        display: block;
+        font-size: 0.98rem;
+        font-weight: 900;
+    }
+
+    .delete-league-desc {
+        font-size: 0.82rem;
+        color: #64748B;
+    }
+
+    .btn-delete-danger {
+        background: #FEE2E2;
+        border: 2.5px solid #EF4444;
+        color: #B91C1C;
+        border-radius: 12px;
+        padding: 0.5rem 1rem;
+        font-weight: 900;
+        font-size: 0.85rem;
+        cursor: pointer;
+        box-shadow: 0 2px 0 #EF4444;
+    }
+
+    .league-privacy-guarantee-card {
+        padding: 1rem 1.25rem;
+        background: #FEF3C7;
+        border: 2.5px solid #F59E0B;
+        border-radius: 18px;
+        box-shadow: 0 3px 0 #F59E0B;
+    }
+
+    .privacy-guarantee-title {
+        font-size: 0.95rem;
+        color: #92400E;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .privacy-guarantee-list {
+        margin: 0;
+        padding-left: 1.25rem;
+        font-size: 0.84rem;
+        color: #78350F;
+        line-height: 1.55;
+    }
+
+    /* Passport Card */
+    .india-passport-card {
+        background: #FFFDE7;
+        border-color: #F59E0B;
+    }
+
+    .btn-explore-map {
+        background: #FEF3C7;
+        border: 2.5px solid #D97706;
+        color: #92400E;
+        font-weight: 800;
+        text-decoration: none;
+        padding: 0.5rem 1.1rem;
+        box-shadow: 0 3px 0 #D97706;
+        transition: transform 0.15s ease;
+    }
+
+    .btn-explore-map:hover {
+        transform: translateY(-2px);
+    }
+
+    .passport-info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.25rem;
+    }
+
+    .passport-progress-box {
+        background: #FFFFFF;
+        border: 2.5px solid #FDE68A;
+        border-radius: 20px;
+        padding: 1.25rem;
+        box-shadow: 0 3px 0 #FDE68A;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .passport-box-title {
+        font-size: 1.05rem;
+        color: #1E293B;
+        font-weight: 900;
+    }
+
+    .passport-count-text {
+        font-size: 1.15rem;
+        font-weight: 900;
+        color: #2E7D32;
+    }
+
+    .passport-progress-track {
+        height: 12px;
+        background: #E2E8F0;
+        border: 2px solid #2B2D42;
+        border-radius: 6px;
+        overflow: hidden;
+        margin: 0.35rem 0;
+    }
+
+    .passport-progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #F59E0B, #10B981);
+        border-radius: 4px;
+    }
+
+    .btn-reset-stickers {
+        font-size: 0.85rem !important;
+        padding: 0.45rem 0.85rem !important;
+        background: #FEE2E2;
+        border: 2px solid #EF4444;
+        color: #B91C1C;
+        border-radius: 12px;
+        box-shadow: 0 2px 0 #EF4444;
+        cursor: pointer;
+        align-self: flex-start;
+        margin-top: 0.25rem;
+    }
+
+    .passport-guarantee-box {
+        background: #FFFFFF;
+        border: 2.5px solid #FDE68A;
+        border-radius: 20px;
+        padding: 1.25rem;
+        box-shadow: 0 3px 0 #FDE68A;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .guarantee-box-title {
+        color: #92400E;
+        font-size: 1rem;
+        font-weight: 900;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    .guarantee-list {
+        margin: 0;
+        padding-left: 1.25rem;
+        font-size: 0.84rem;
+        color: #4B5563;
+        line-height: 1.5;
+    }
+
+    /* Streak Card */
+    .streak-badges-row {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .streak-pill {
+        background: #FFF9DB;
+        border: 2.5px solid #FFD166;
+        font-size: 0.95rem;
+        font-weight: 900;
+        box-shadow: 0 2px 0 #FFD166;
+    }
+
+    .consistency-pill {
+        background: #E8F4F8;
+        border: 2.5px solid #4EA8DE;
+        font-size: 0.95rem;
+        font-weight: 900;
+        box-shadow: 0 2px 0 #4EA8DE;
+    }
+
+    /* Botanical Difficulty */
+    .botanical-difficulty-card {
+        background: #F0FDF4;
+        border-color: #22C55E;
+    }
+
+    .difficulty-skills-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.15rem;
+    }
+
+    .skill-tier-card {
+        background: #FFFFFF;
+        border: 3px solid #86EFAC;
+        border-radius: 20px;
+        padding: 1.15rem;
+        box-shadow: 0 3px 0 #86EFAC;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .tier-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .tier-skill-name {
+        font-size: 1.15rem;
+        color: #14532D;
+        font-weight: 900;
+    }
+
+    .tier-badge-pill {
+        background: #DCFCE7;
+        border: 2px solid #22C55E;
+        color: #15803D;
+        font-weight: 800;
+        font-size: 0.85rem;
+    }
+
+    .tier-micro-progress {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .tier-progress-labels {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.82rem;
+        font-weight: 800;
+        color: #475569;
+    }
+
+    .tier-progress-track {
+        height: 10px;
+        background: #E2E8F0;
+        border: 1.5px solid #2B2D42;
+        border-radius: 5px;
+        overflow: hidden;
+    }
+
+    .tier-progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #4ADE80, #22C55E);
+        border-radius: 4px;
+    }
+
+    .sparkline-wrapper {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .sparkline-label {
+        font-size: 0.8rem;
+        font-weight: 800;
+        color: #64748B;
+    }
+
+    .sparkline-svg {
+        background: #F8FAFC;
+        border-radius: 10px;
+        border: 2px solid #E2E8F0;
+    }
+
+    .tier-metrics-strip {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.82rem;
+        color: #334155;
+        padding: 0.45rem 0.65rem;
+        background: #F1F5F9;
+        border: 1.5px solid #E2E8F0;
+        border-radius: 10px;
+    }
+
+    .tier-plain-summary {
+        font-size: 0.84rem;
+        color: #1E293B;
+        line-height: 1.45;
+        background: #FEF9C3;
+        border: 2px solid #FDE047;
+        padding: 0.6rem 0.75rem;
+        border-radius: 12px;
+        margin: 0;
+    }
+
+    .tier-action-controls {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+    }
+
+    .tier-lock-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+    }
+
+    .tier-lock-label {
+        font-size: 0.85rem;
+        font-weight: 800;
+        color: #334155;
+    }
+
+    .tier-select {
+        flex: 1;
+        max-width: 190px;
+        font-size: 0.82rem;
+        padding: 0.35rem 0.5rem;
+    }
+
+    .tier-buttons-row {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .btn-unlock-trail {
+        flex: 1;
+        font-size: 0.8rem;
+        padding: 0.4rem 0.6rem;
+        background: #EFF6FF;
+        border: 2px solid #3B82F6;
+        color: #1D4ED8;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    .btn-reset-skill {
+        font-size: 0.8rem;
+        padding: 0.4rem 0.6rem;
+        background: #FEF2F2;
+        border: 2px solid #EF4444;
+        color: #B91C1C;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    .bedtime-active-badge {
+        background: #FEF3C7;
+        border: 2.5px solid #D97706;
+        color: #92400E;
+        font-weight: 800;
     }
 </style>
 
@@ -895,10 +2078,32 @@
 
     protected override void OnInitialized()
     {
-        Accessibility.OnSettingsChanged += StateHasChanged;
-        SessionTimer.OnTimerTick += StateHasChanged;
+        Accessibility.OnSettingsChanged += HandleSettingsChanged;
+        SessionTimer.OnTimerTick += HandleTimerTick;
         _ = LoadPassportAsync();
         _ = LoadLeagueAsync();
+    }
+
+    private void HandleSettingsChanged()
+    {
+        if (isGatedUnlocked)
+        {
+            InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private void HandleTimerTick()
+    {
+        if (isGatedUnlocked)
+        {
+            InvokeAsync(StateHasChanged);
+        }
+    }
+
+    public void Dispose()
+    {
+        Accessibility.OnSettingsChanged -= HandleSettingsChanged;
+        SessionTimer.OnTimerTick -= HandleTimerTick;
     }
 
     private async Task LoadPassportAsync()
@@ -1003,7 +2208,6 @@
     {
         if (ProgressService.ActiveProfile != null)
         {
-            // Reset to clean seeded state
             var fresh = new ChildProfile
             {
                 Name = ProceduralNameGenerator.Generate(AgeBand.Ages6To8),
