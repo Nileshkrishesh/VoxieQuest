@@ -110,19 +110,19 @@
 
     @if (!isListView)
     {
+        <!-- Voxie Mascot Explorer Ribbon (Unobstructed Companion Banner) -->
+        <div class="mascot-bar storybook-card @(isMascotWaving ? "mascot-waving" : "")">
+            <div class="mascot-character" @onclick="TriggerMascotWave" title="Voxie waves at you!">
+                <span class="mascot-face">🦊</span>
+                <span class="mascot-paw">👋</span>
+            </div>
+            <div class="mascot-bubble">
+                <span class="bubble-text">@mascotSpeechText</span>
+            </div>
+        </div>
+
         <!-- Visual Interactive SVG Map -->
         <div class="svg-map-wrapper">
-            <!-- Floating Voxie Mascot Buddy -->
-            <div class="mascot-companion @(isMascotWaving ? "mascot-waving" : "")">
-                <div class="mascot-bubble">
-                    <span class="bubble-text">@mascotSpeechText</span>
-                </div>
-                <div class="mascot-character" @onclick="TriggerMascotWave" title="Voxie waves at you!">
-                    <span class="mascot-face">🦊</span>
-                    <span class="mascot-paw">👋</span>
-                </div>
-            </div>
-
             <!-- SVG Map Canvas -->
             <svg viewBox="0 0 1000 1050" class="india-svg" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Interactive exploration map of India showing all states and collected landmark stickers">
                 <defs>
@@ -217,6 +217,21 @@
                            @onmouseenter="() => HoverState(code)"
                            @onmouseleave="() => HoverState(null)">
 
+                            @if (code is "LD")
+                            {
+                                <!-- Generous comfortable touch target enclosing the Lakshadweep archipelago -->
+                                <rect x="150" y="845" width="60" height="120" rx="16"
+                                      fill="rgba(45, 212, 191, 0.08)" stroke="rgba(45, 212, 191, 0.45)"
+                                      stroke-width="1.5" stroke-dasharray="4 3" class="archipelago-touch-zone" />
+                            }
+                            else if (code is "AN")
+                            {
+                                <!-- Generous comfortable touch target enclosing the Andaman & Nicobar archipelago -->
+                                <rect x="725" y="800" width="65" height="205" rx="16"
+                                      fill="rgba(56, 189, 248, 0.08)" stroke="rgba(56, 189, 248, 0.45)"
+                                      stroke-width="1.5" stroke-dasharray="4 3" class="archipelago-touch-zone" />
+                            }
+
                             <!-- State Boundary Polygon / Archipelagos -->
                             <path d="@def.SvgPath"
                                   fill="@fill"
@@ -263,9 +278,11 @@
                             <!-- Unlocked Landmark Sticker Icon on Map! -->
                             @if (isUnlocked)
                             {
-                                <g transform="translate(@(def.LabelX), @(def.LabelY - 5))" class="map-sticker-icon">
-                                    <circle r="12" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.6" filter="url(#badge-shadow)" />
-                                    <text text-anchor="middle" dominant-baseline="central" font-size="15">@def.LandmarkIcon</text>
+                                <g transform="translate(@(def.LabelX), @(def.LabelY - 6))">
+                                    <g class="map-sticker-icon">
+                                        <circle r="13" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2" filter="url(#badge-shadow)" />
+                                        <text text-anchor="middle" dominant-baseline="central" font-size="15">@def.LandmarkIcon</text>
+                                    </g>
                                 </g>
                             }
                         </g>
@@ -670,53 +687,61 @@
         pointer-events: none;
     }
 
-    .mascot-companion {
-        position: absolute;
-        bottom: 16px;
-        right: 16px;
+    .mascot-bar {
         display: flex;
-        flex-direction: column;
-        align-items: flex-end;
-        z-index: 10;
-        pointer-events: none;
-    }
-
-    .mascot-bubble {
-        background: #FFFFFF;
+        align-items: center;
+        gap: 0.85rem;
+        background: #FFFBEB;
         border: 3px solid #2C3E50;
-        border-radius: 18px;
-        padding: 0.6rem 1rem;
-        max-width: 260px;
+        border-radius: 20px;
         box-shadow: 0 4px 0 #2C3E50;
-        margin-bottom: 8px;
-        font-weight: 800;
-        font-size: 0.9rem;
-        color: #2C3E50;
-        pointer-events: auto;
+        padding: 0.65rem 1rem;
+        margin-bottom: 1rem;
+        max-width: 880px;
+        margin-left: auto;
+        margin-right: auto;
     }
 
     .mascot-character {
         display: flex;
         align-items: center;
+        justify-content: center;
         background: #FFD54F;
         border: 3px solid #2C3E50;
         border-radius: 50%;
-        width: 64px;
-        height: 64px;
-        justify-content: center;
-        box-shadow: 0 4px 0 #2C3E50;
-        pointer-events: auto;
+        min-width: 50px;
+        width: 50px;
+        height: 50px;
+        box-shadow: 0 3px 0 #2C3E50;
         cursor: pointer;
+        flex-shrink: 0;
+        transition: transform 0.15s ease;
+    }
+
+    .mascot-character:hover {
+        transform: scale(1.06);
     }
 
     .mascot-face {
-        font-size: 2rem;
+        font-size: 1.8rem;
     }
 
     .mascot-paw {
-        font-size: 1.2rem;
-        margin-left: -6px;
-        margin-top: -12px;
+        font-size: 1.1rem;
+        margin-left: -5px;
+        margin-top: -10px;
+    }
+
+    .mascot-bubble {
+        background: #FFFFFF;
+        border: 2px solid #2C3E50;
+        border-radius: 14px;
+        padding: 0.5rem 0.9rem;
+        font-weight: 800;
+        font-size: 0.92rem;
+        color: #2C3E50;
+        box-shadow: 0 2px 0 #2C3E50;
+        flex: 1;
     }
 
     .mascot-waving .mascot-paw {
