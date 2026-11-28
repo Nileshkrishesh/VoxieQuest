@@ -729,7 +729,9 @@
 
                     <!-- 8-Week History Chart inside Parent Dashboard -->
                     <div class="growth-chart-wrapper">
-                        <WeeklyGrowthChart PointsHistory="leagueProfile.PastWeeklyScores" />
+                        <WeeklyGrowthChart PointsHistory="leagueProfile.PastWeeklyScores" 
+                                           CurrentWeekPoints="leagueProfile.WeeklyPoints"
+                                           CurrentWeekId="leagueProfile.CurrentWeekId" />
                     </div>
 
                     <!-- Teacher Classroom Mode Section (If Room is Classroom) -->

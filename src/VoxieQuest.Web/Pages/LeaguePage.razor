@@ -5,67 +5,95 @@
 @implements IDisposable
 
 <div class="league-page-container">
+    <!-- Top Storybook Navigation -->
     <div class="page-top-nav">
         <button class="bouncy-back-btn" @onclick="GoHome" aria-label="Back to home">
-            ← Back
+            <span>◀ Back to Home</span>
         </button>
-        <h2 class="page-title">🌻 Weekly Garden League</h2>
+        <div class="page-title-badge">
+            <span class="title-sunflower">🌻</span>
+            <h2 class="page-title">Weekly Garden League</h2>
+        </div>
     </div>
 
     @if (profile == null)
     {
-        <div class="loading-state">
-            <span>🍃 Gathering the flowers...</span>
+        <div class="storybook-card loading-card">
+            <span class="loading-flower-spin">🍃</span>
+            <span class="loading-text">Gathering your garden flowers...</span>
         </div>
     }
     else if (!profile.IsEnabled)
     {
-        <!-- Off by default notice with link to Parent Dashboard -->
-        <div class="league-disabled-card">
-            <div class="disabled-mascot-icon">🔒</div>
-            <h3>Weekly Leagues are Resting</h3>
-            <p>
+        <!-- Resting League State -->
+        <div class="storybook-card league-disabled-card">
+            <div class="disabled-mascot-icon">🛡️</div>
+            <h3 class="disabled-title">Weekly Leagues are Resting</h3>
+            <p class="disabled-text">
                 Weekly Leagues let children share friendly learning encouragement inside a private family or classroom room.
                 Children are never ranked against strangers and no personal names are shared.
             </p>
-            <p><strong>A parent or teacher can turn on Weekly League in the Parent Dashboard.</strong></p>
-            <button class="parent-gate-btn" @onclick="GoToParent">
-                Go to Parent Dashboard 🛡️
+            <div class="parent-gate-banner">
+                <strong>A parent or teacher can turn on Weekly League in the Parent Dashboard.</strong>
+            </div>
+            <button class="storybook-btn btn-parent-portal" @onclick="GoToParent">
+                <span>Go to Parent Dashboard 🛡️</span>
             </button>
         </div>
     }
     else
     {
-        <!-- Active League View -->
+        <!-- Active Storybook Garden League Content -->
         <div class="league-active-content">
-            <!-- Hero Mascot greeting -->
-            <div class="league-hero-banner">
-                <div class="mascot-wave-icon">🦊</div>
-                <div class="hero-text">
-                    <h3>Hello, @profile.DisplayName!</h3>
-                    <p>Playing mini-games, finishing levels and practicing your streak builds your garden this week.</p>
+            <!-- Combined Garden Explorer Welcome Pavilion -->
+            <div class="storybook-card league-welcome-pavilion">
+                <div class="pavilion-top-row">
+                    <div class="explorer-avatar-badge" style="background-color: @(currentAvatar.ColorHex);">
+                        <span class="avatar-emoji">@currentAvatar.Emoji</span>
+                    </div>
+                    <div class="explorer-greeting-col">
+                        <div class="greeting-header">
+                            <h3 class="greeting-title">Hello, @profile.DisplayName!</h3>
+                            <span class="safe-name-pill">Safe Word List ✓</span>
+                        </div>
+                        <p class="greeting-subtext">
+                            Playing mini-games, finishing levels and practicing your daily streak builds your botanical garden this week!
+                        </p>
+                    </div>
                 </div>
-                <div class="avatar-badge-preview">
-                    <span class="preview-emoji">@currentAvatar.Emoji</span>
+
+                <!-- Sunshine Energy Meter (Daily Rest Goal) -->
+                <div class="sunshine-energy-box">
+                    <div class="energy-labels-row">
+                        <div class="energy-title-group">
+                            <span class="sun-icon">☀️</span>
+                            <span class="energy-title">Today's Sunshine Energy:</span>
+                        </div>
+                        <strong class="energy-counter">@profile.TodayPoints / 150 pts</strong>
+                    </div>
+
+                    <div class="energy-progress-track">
+                        <div class="energy-progress-fill" style="width: @(Math.Min(100, (int)Math.Round((double)profile.TodayPoints / 150 * 100)))%"></div>
+                    </div>
+
+                    <div class="energy-footnote">
+                        @if (profile.TodayPoints >= 150)
+                        {
+                            <span class="energy-done-badge">
+                                ✨ You've reached today's sunshine goal! Take a cozy rest or keep playing for pure fun without point pressure.
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="energy-hint-badge">
+                                🌱 @(150 - profile.TodayPoints) points left until today's gentle sunshine cap. Voxie loves healthy screen breaks!
+                            </span>
+                        }
+                    </div>
                 </div>
             </div>
 
-            <!-- Daily Rest Cap Reminder -->
-            <div class="daily-rest-cap-card">
-                <div class="cap-info">
-                    <span class="cap-title">🌱 Today's Rest Goal:</span>
-                    <strong>@profile.TodayPoints / 150 points</strong>
-                </div>
-                <div class="cap-track">
-                    <div class="cap-fill" style="width: @(Math.Min(100, (int)Math.Round((double)profile.TodayPoints / 150 * 100)))%"></div>
-                </div>
-                @if (profile.TodayPoints >= 150)
-                {
-                    <span class="cap-done-text">✨ You've reached today's cap! Take a gentle rest or keep playing for fun without point pressure.</span>
-                }
-            </div>
-
-            <!-- Main League Board (Garden Hill or List) -->
+            <!-- Main League Board (Botanical Garden Hill & Accessible List) -->
             @if (summary != null)
             {
                 <LeagueBoard Summary="summary"
@@ -74,28 +102,54 @@
                              GrowthPercentage="growthPct" />
             }
 
-            <!-- 8-Week Growth Rating Chart -->
-            <div class="chart-section-card">
-                <WeeklyGrowthChart PointsHistory="profile.PastWeeklyScores" />
-            </div>
+            <!-- 8-Week Garden Growth (Botanical Terracotta Pots Shelf & Trendline) -->
+            <WeeklyGrowthChart PointsHistory="profile.PastWeeklyScores" 
+                               CurrentWeekPoints="profile.WeeklyPoints"
+                               CurrentWeekId="profile.CurrentWeekId" />
 
-            <!-- State vs State Cooperative Challenge Section -->
+            <!-- Team India Cooperative Challenge Section -->
             @if (teamIndia != null)
             {
-                <div class="team-india-coop-card">
-                    <div class="coop-badge-pill">🇮🇳 Team India Cooperative Challenge</div>
-                    <h4>Working Together Across India!</h4>
-                    <p class="coop-desc">
-                        Every round completed across all @teamIndia.ActiveStatesCount participating states adds to our shared national flower basket.
-                        When we reach @teamIndia.TargetRounds.ToString("N0") rounds together, everyone unlocks the <strong>Golden Team Star</strong>!
-                    </p>
-                    <div class="coop-progress-bar-wrap">
-                        <div class="coop-progress-labels">
-                            <span>Total Rounds: <strong>@teamIndia.TotalRoundsPlayed.ToString("N0")</strong></span>
-                            <span>Goal: <strong>@teamIndia.TargetRounds.ToString("N0")</strong></span>
+                <div class="storybook-card team-india-card">
+                    <div class="team-india-header">
+                        <div class="national-badge-pill">
+                            <span>🇮🇳 Team India Cooperative Challenge</span>
                         </div>
-                        <div class="coop-track-large">
-                            <div class="coop-fill-large" style="width: @teamIndia.ProgressPercentage%"></div>
+                        <h4 class="coop-heading">Working Together Across India!</h4>
+                        <p class="coop-summary">
+                            Every round completed across all @teamIndia.ActiveStatesCount participating states adds to our shared national flower basket.
+                            When we reach @teamIndia.TargetRounds.ToString("N0") rounds together, everyone unlocks the <strong>Golden Team Star</strong>!
+                        </p>
+                    </div>
+
+                    <div class="coop-stats-row">
+                        <div class="stat-bubble">
+                            <span class="bubble-icon">🌸</span>
+                            <div>
+                                <span class="bubble-label">Rounds Bloomed</span>
+                                <strong class="bubble-val">@teamIndia.TotalRoundsPlayed.ToString("N0")</strong>
+                            </div>
+                        </div>
+                        <div class="stat-bubble">
+                            <span class="bubble-icon">🗺️</span>
+                            <div>
+                                <span class="bubble-label">Active States</span>
+                                <strong class="bubble-val">@teamIndia.ActiveStatesCount States</strong>
+                            </div>
+                        </div>
+                        <div class="stat-bubble">
+                            <span class="bubble-icon">⭐</span>
+                            <div>
+                                <span class="bubble-label">National Goal</span>
+                                <strong class="bubble-val">@teamIndia.TargetRounds.ToString("N0")</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="coop-progress-section">
+                        <div class="coop-track-chunky">
+                            <div class="coop-fill-chunky" style="width: @teamIndia.ProgressPercentage%"></div>
+                            <span class="goal-star-marker">⭐</span>
                         </div>
                     </div>
                 </div>
@@ -103,6 +157,426 @@
         </div>
     }
 </div>
+
+<style>
+    .league-page-container {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 1rem 1rem 6.5rem 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.35rem;
+        box-sizing: border-box;
+    }
+
+    /* Top Nav Bar */
+    .page-top-nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .bouncy-back-btn {
+        background: #FFFDF7;
+        border: 3px solid #2B2D42;
+        border-radius: 9999px;
+        padding: 0.5rem 1.15rem;
+        font-family: inherit;
+        font-size: 0.95rem;
+        font-weight: 900;
+        color: #2B2D42;
+        cursor: pointer;
+        box-shadow: 0 4px 0 #2B2D42;
+        transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .bouncy-back-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 0 #2B2D42;
+    }
+
+    .bouncy-back-btn:active {
+        transform: translateY(2px);
+        box-shadow: 0 2px 0 #2B2D42;
+    }
+
+    .page-title-badge {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: #FEF9C3;
+        border: 3px solid #2B2D42;
+        border-radius: 9999px;
+        padding: 0.35rem 1.15rem;
+        box-shadow: 0 4px 0 #2B2D42;
+    }
+
+    .title-sunflower {
+        font-size: 1.5rem;
+    }
+
+    .page-title {
+        margin: 0;
+        font-size: 1.4rem;
+        font-weight: 900;
+        color: #2B2D42;
+    }
+
+    .league-active-content {
+        display: flex;
+        flex-direction: column;
+        gap: 1.35rem;
+    }
+
+    /* Garden Explorer Welcome Pavilion */
+    .league-welcome-pavilion {
+        background: #FFFDF7;
+        border: 4px solid #2B2D42;
+        border-radius: 28px;
+        padding: 1.5rem 1.75rem;
+        box-shadow: 0 8px 0 #2B2D42;
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+
+    .pavilion-top-row {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+    }
+
+    .explorer-avatar-badge {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        border: 3.5px solid #2B2D42;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 5px 0 #2B2D42;
+        flex-shrink: 0;
+    }
+
+    .avatar-emoji {
+        font-size: 2.8rem;
+    }
+
+    .explorer-greeting-col {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+    }
+
+    .greeting-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+    }
+
+    .greeting-title {
+        margin: 0;
+        font-size: 1.6rem;
+        font-weight: 900;
+        color: #2B2D42;
+        letter-spacing: -0.5px;
+    }
+
+    .safe-name-pill {
+        background: #DCFCE7;
+        color: #15803D;
+        border: 1.5px solid #16A34A;
+        border-radius: 8px;
+        font-size: 0.75rem;
+        font-weight: 800;
+        padding: 0.15rem 0.5rem;
+    }
+
+    .greeting-subtext {
+        margin: 0;
+        font-size: 0.95rem;
+        color: #475569;
+        line-height: 1.45;
+        font-weight: 600;
+    }
+
+    /* Sunshine Energy Meter */
+    .sunshine-energy-box {
+        background: linear-gradient(135deg, #FEFCE8 0%, #F0FDF4 100%);
+        border: 3px solid #2B2D42;
+        border-radius: 20px;
+        padding: 1rem 1.25rem;
+        box-shadow: 0 4px 0 #2B2D42;
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+    }
+
+    .energy-labels-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .energy-title-group {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+    }
+
+    .sun-icon {
+        font-size: 1.35rem;
+    }
+
+    .energy-title {
+        font-size: 1rem;
+        font-weight: 900;
+        color: #2B2D42;
+    }
+
+    .energy-counter {
+        font-size: 1.05rem;
+        font-weight: 900;
+        color: #15803D;
+        background: #DCFCE7;
+        border: 2px solid #16A34A;
+        border-radius: 12px;
+        padding: 0.2rem 0.65rem;
+        box-shadow: 0 2px 0 #16A34A;
+    }
+
+    .energy-progress-track {
+        height: 16px;
+        background: #FFFFFF;
+        border: 2.5px solid #2B2D42;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .energy-progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #FBBF24, #4ADE80, #16A34A);
+        border-radius: 5px;
+        transition: width 0.4s ease;
+    }
+
+    .energy-footnote {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #475569;
+    }
+
+    .energy-done-badge {
+        color: #15803D;
+        font-weight: 800;
+    }
+
+    .energy-hint-badge {
+        color: #4B5563;
+    }
+
+    /* Team India Cooperative Challenge Card */
+    .team-india-card {
+        background: linear-gradient(135deg, #FFFDF7 0%, #FEF9C3 100%);
+        border: 4px solid #2B2D42;
+        border-radius: 28px;
+        padding: 1.5rem 1.75rem;
+        box-shadow: 0 8px 0 #2B2D42;
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+
+    .team-india-header {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+    }
+
+    .national-badge-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        background: #FFD166;
+        border: 2.5px solid #2B2D42;
+        border-radius: 9999px;
+        padding: 0.35rem 0.9rem;
+        font-size: 0.88rem;
+        font-weight: 900;
+        color: #2B2D42;
+        box-shadow: 0 2px 0 #2B2D42;
+        align-self: flex-start;
+    }
+
+    .coop-heading {
+        margin: 0;
+        font-size: 1.4rem;
+        font-weight: 900;
+        color: #2B2D42;
+    }
+
+    .coop-summary {
+        margin: 0;
+        font-size: 0.95rem;
+        color: #475569;
+        line-height: 1.5;
+        font-weight: 600;
+    }
+
+    .coop-stats-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 0.85rem;
+    }
+
+    .stat-bubble {
+        background: #FFFFFF;
+        border: 2.5px solid #2B2D42;
+        border-radius: 18px;
+        padding: 0.75rem 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        box-shadow: 0 3px 0 #2B2D42;
+    }
+
+    .bubble-icon {
+        font-size: 1.8rem;
+    }
+
+    .bubble-label {
+        display: block;
+        font-size: 0.75rem;
+        font-weight: 800;
+        color: #64748B;
+        text-transform: uppercase;
+    }
+
+    .bubble-val {
+        font-size: 1.05rem;
+        font-weight: 900;
+        color: #2B2D42;
+    }
+
+    .coop-track-chunky {
+        height: 22px;
+        background: #FFFFFF;
+        border: 3px solid #2B2D42;
+        border-radius: 11px;
+        overflow: visible;
+        position: relative;
+    }
+
+    .coop-fill-chunky {
+        height: 100%;
+        background: linear-gradient(90deg, #F59E0B, #10B981, #059669);
+        border-radius: 7px;
+        transition: width 0.4s ease;
+    }
+
+    .goal-star-marker {
+        position: absolute;
+        right: -8px;
+        top: -6px;
+        font-size: 1.6rem;
+        filter: drop-shadow(0 2px 0 #2B2D42);
+        animation: starTwinkle 2s infinite ease-in-out;
+    }
+
+    @@keyframes starTwinkle {
+        0%, 100% { transform: scale(1) rotate(0deg); }
+        50% { transform: scale(1.15) rotate(10deg); }
+    }
+
+    /* Disabled State */
+    .league-disabled-card {
+        background: #FFFDF7;
+        border: 4px solid #2B2D42;
+        border-radius: 28px;
+        padding: 2.5rem 1.5rem;
+        text-align: center;
+        box-shadow: 0 8px 0 #2B2D42;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .disabled-mascot-icon {
+        font-size: 3.5rem;
+    }
+
+    .disabled-title {
+        margin: 0;
+        font-size: 1.6rem;
+        font-weight: 900;
+        color: #2B2D42;
+    }
+
+    .disabled-text {
+        margin: 0;
+        max-width: 580px;
+        font-size: 1rem;
+        color: #475569;
+        line-height: 1.5;
+    }
+
+    .parent-gate-banner {
+        background: #FEF3C7;
+        border: 2px solid #F59E0B;
+        border-radius: 14px;
+        padding: 0.65rem 1rem;
+        font-size: 0.92rem;
+        color: #92400E;
+    }
+
+    .btn-parent-portal {
+        background: #FF6B6B;
+        color: #FFFFFF;
+        border: 3px solid #2B2D42;
+        border-radius: 9999px;
+        padding: 0.65rem 1.5rem;
+        font-family: inherit;
+        font-size: 1.05rem;
+        font-weight: 900;
+        cursor: pointer;
+        box-shadow: 0 5px 0 #2B2D42;
+    }
+
+    .loading-card {
+        background: #FFFDF7;
+        border: 4px solid #2B2D42;
+        border-radius: 24px;
+        padding: 2rem;
+        text-align: center;
+        box-shadow: 0 6px 0 #2B2D42;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+    }
+
+    .loading-flower-spin {
+        font-size: 2rem;
+        animation: spin 3s infinite linear;
+    }
+
+    @@keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: #475569;
+    }
+</style>
 
 @code {
     private WeeklyLeagueProfile? profile;

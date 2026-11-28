@@ -3,17 +3,19 @@
 
 <div class="league-board-container" role="region" aria-label="Weekly Garden League Board">
     <!-- Header with Theme & Days Left Progress Bar -->
-    <div class="league-header-card">
-        <div class="league-badge-pill">
-            <span class="badge-icon">🌻</span>
-            <span class="badge-title">@Summary.LeagueThemeName</span>
+    <div class="league-board-header">
+        <div class="theme-title-row">
+            <div class="league-badge-pill">
+                <span class="badge-icon">🌻</span>
+                <span class="badge-title">@Summary.LeagueThemeName</span>
+            </div>
+            <span class="league-week-pill">Week @Summary.WeekId</span>
         </div>
-        <div class="league-week-id">Week @Summary.WeekId</div>
 
-        <div class="league-timer-bar-wrap" title="@Summary.DaysRemainingInWeek days until next league begins">
+        <div class="league-timer-bar-wrap" title="@(Summary.DaysRemainingInWeek == 1 ? "1 day until next league begins" : $"{Summary.DaysRemainingInWeek} days until next league begins")">
             <div class="league-timer-label">
                 <span>🌱 Days until new garden week:</span>
-                <strong>@(Summary.DaysRemainingInWeek == 0 ? "Ends tonight!" : $"{Summary.DaysRemainingInWeek} days left")</strong>
+                <strong>@(Summary.DaysRemainingInWeek == 0 ? "Ends tonight!" : Summary.DaysRemainingInWeek == 1 ? "1 day left" : $"{Summary.DaysRemainingInWeek} days left")</strong>
             </div>
             <div class="calm-progress-track">
                 <div class="calm-progress-fill" style="width: @(Math.Clamp((7 - Summary.DaysRemainingInWeek) * 14.28, 10, 100))%"></div>
@@ -24,7 +26,7 @@
         {
             <div class="class-coop-goal-bar">
                 <div class="coop-label">
-                    <span>🏫 Team Goal:</span>
+                    <span>🏫 Classroom Team Goal:</span>
                     <strong>@Summary.ClassTotalPoints / @Summary.ClassTargetGoal pts</strong>
                 </div>
                 <div class="coop-track">
@@ -44,43 +46,150 @@
     <!-- Toggle between Garden Hill View & Accessible List View -->
     <div class="view-mode-toggle">
         <button type="button" class="toggle-btn @(isListView ? "" : "active")" @onclick="() => isListView = false" aria-pressed="@(!isListView)">
-            ⛰️ Garden Hill
+            <span>⛰️ Garden Hill</span>
         </button>
         <button type="button" class="toggle-btn @(isListView ? "active" : "")" @onclick="() => isListView = true" aria-pressed="@isListView">
-            📋 List View
+            <span>📋 List View</span>
         </button>
     </div>
 
     @if (!isListView)
     {
-        <!-- Picture-Book Garden Hill Podium (Top 5 only) -->
+        <!-- Whimsical Botanical Garden Hill Arena -->
         <div class="garden-hill-arena">
-            <svg class="hill-svg" viewBox="0 0 500 220" preserveAspectRatio="none">
-                <!-- Soft Green Rolling Hill Shape -->
-                <path d="M0,220 C100,140 180,60 250,50 C320,60 400,140 500,220 Z" fill="#C8E6C9" stroke="#1E2A4A" stroke-width="4"/>
-                <path d="M70,220 C160,110 340,110 430,220 Z" fill="#E8F5E9" opacity="0.6"/>
+            <!-- Storybook SVG Sky & Layered Rolling Hills Background -->
+            <svg class="hill-svg" viewBox="0 0 600 280" preserveAspectRatio="none">
+                <defs>
+                    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#E0F2FE" />
+                        <stop offset="60%" stop-color="#F0FDF4" />
+                        <stop offset="100%" stop-color="#DCFCE7" />
+                    </linearGradient>
+                    <linearGradient id="hillGradBack" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#A7F3D0" />
+                        <stop offset="100%" stop-color="#6EE7B7" />
+                    </linearGradient>
+                    <linearGradient id="hillGradFore" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#86EFAC" />
+                        <stop offset="60%" stop-color="#4ADE80" />
+                        <stop offset="100%" stop-color="#22C55E" />
+                    </linearGradient>
+                </defs>
+
+                <!-- Sky Background -->
+                <rect x="0" y="0" width="600" height="280" fill="url(#skyGrad)" />
+
+                <!-- Friendly Sun with Warm Rays -->
+                <g class="hill-sun" transform="translate(36, 36)">
+                    <circle cx="0" cy="0" r="18" fill="#FDE047" stroke="#2B2D42" stroke-width="3" />
+                    <circle cx="-4" cy="-3" r="2.5" fill="#2B2D42" />
+                    <circle cx="4" cy="-3" r="2.5" fill="#2B2D42" />
+                    <path d="M-5,4 Q0,9 5,4" stroke="#2B2D42" stroke-width="2" fill="none" stroke-linecap="round" />
+                    <!-- Sun rays -->
+                    <line x1="0" y1="-23" x2="0" y2="-28" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round" />
+                    <line x1="0" y1="23" x2="0" y2="28" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round" />
+                    <line x1="-23" y1="0" x2="-28" y2="0" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round" />
+                    <line x1="23" y1="0" x2="28" y2="0" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round" />
+                </g>
+
+                <!-- Whimsical Cotton Clouds -->
+                <g class="hill-cloud-1" transform="translate(490, 40)" opacity="0.85">
+                    <ellipse cx="0" cy="0" rx="28" ry="14" fill="#FFFFFF" />
+                    <circle cx="-12" cy="-4" r="14" fill="#FFFFFF" />
+                    <circle cx="10" cy="-6" r="16" fill="#FFFFFF" />
+                </g>
+                <g class="hill-cloud-2" transform="translate(250, 30)" opacity="0.7">
+                    <ellipse cx="0" cy="0" rx="22" ry="11" fill="#FFFFFF" />
+                    <circle cx="-8" cy="-3" r="11" fill="#FFFFFF" />
+                    <circle cx="8" cy="-5" r="13" fill="#FFFFFF" />
+                </g>
+
+                <!-- Background Soft Rolling Hill -->
+                <path d="M0,280 C90,190 200,120 310,125 C420,130 520,180 600,280 Z" fill="url(#hillGradBack)" opacity="0.6" />
+
+                <!-- Main Lush Foreground Hill with 4px Storybook Outline -->
+                <path d="M-10,280 C80,180 180,95 300,90 C420,95 520,180 610,280 Z" fill="url(#hillGradFore)" stroke="#2B2D42" stroke-width="4.5" />
+
+                <!-- Layered Stepping Stone Pedestals on Hill -->
+                <!-- Center Peak Pedestal (1st) -->
+                <path d="M260,110 L340,110 L335,130 L265,130 Z" fill="#FEF08A" stroke="#2B2D42" stroke-width="3" />
+                <!-- Left Flank Pedestal (2nd) -->
+                <path d="M140,145 L210,145 L205,165 L145,165 Z" fill="#E2E8F0" stroke="#2B2D42" stroke-width="3" />
+                <!-- Right Flank Pedestal (3rd) -->
+                <path d="M390,145 L460,145 L455,165 L395,165 Z" fill="#FED7AA" stroke="#2B2D42" stroke-width="3" />
+                <!-- Lower Left Pedestal (4th) -->
+                <path d="M50,195 L115,195 L110,215 L55,215 Z" fill="#F1F5F9" stroke="#2B2D42" stroke-width="3" />
+                <!-- Lower Right Pedestal (5th) -->
+                <path d="M485,195 L550,195 L545,215 L490,215 Z" fill="#F1F5F9" stroke="#2B2D42" stroke-width="3" />
+
+                <!-- Wildflowers & Grass Tufts Scattered on Hill -->
+                <!-- Left Wildflowers -->
+                <text x="35" y="260" font-size="22">🌼</text>
+                <text x="75" y="250" font-size="20">🌷</text>
+                <text x="165" y="240" font-size="18">☘️</text>
+                <!-- Center Wildflowers -->
+                <text x="235" y="255" font-size="22">🌻</text>
+                <text x="340" y="255" font-size="20">🌼</text>
+                <!-- Right Wildflowers -->
+                <text x="430" y="245" font-size="18">☘️</text>
+                <text x="510" y="250" font-size="22">🌷</text>
+                <text x="555" y="265" font-size="20">🌻</text>
             </svg>
 
-            <div class="hill-avatars-row">
-                @for (int i = 0; i < Summary.Top5.Count; i++)
-                {
-                    var entry = Summary.Top5[i];
-                    var avatar = PresetAvatars.GetById(entry.AvatarId);
-                    int spotClass = i + 1;
+            <!-- Interactive Botanical Podiums for Top 5 Learners -->
+            <div class="hill-podiums-container">
+                @{
+                    var top5 = Summary.Top5;
+                    var totalCount = top5.Count;
+                }
 
-                    <div class="hill-avatar-node spot-@spotClass @(entry.IsCurrentUser ? "is-user" : "")" title="@entry.DisplayName - @entry.WeeklyPoints pts">
-                        <div class="avatar-sticker" style="background-color: @avatar.ColorHex">
-                            <span class="avatar-emoji">@avatar.Emoji</span>
-                            @if (!IsUnder13)
-                            {
-                                <span class="rank-badge">#@entry.Rank</span>
-                            }
-                        </div>
-                        <div class="avatar-tag">
-                            <span class="avatar-name">@entry.DisplayName</span>
-                            <span class="avatar-stars">@entry.StarRating</span>
-                            <span class="avatar-pts">@entry.WeeklyPoints pts</span>
-                        </div>
+                @foreach (var rank in PodiumColumnRanks)
+                {
+                    int memberIdx = rank - 1;
+                    bool hasMember = memberIdx >= 0 && memberIdx < totalCount;
+
+                    <div class="podium-tier tier-pos-@rank">
+                        @if (hasMember)
+                        {
+                            var entry = top5[memberIdx];
+                            var avatar = PresetAvatars.GetById(entry.AvatarId);
+
+                            <div class="hill-avatar-node @(entry.IsCurrentUser ? "is-user" : "")" 
+                                 title="@entry.DisplayName - @entry.WeeklyPoints pts">
+                                @if (entry.IsCurrentUser)
+                                {
+                                    <span class="you-indicator-pill">✨ YOU!</span>
+                                }
+                                else if (rank == 1)
+                                {
+                                    <span class="champion-crown">👑</span>
+                                }
+
+                                <div class="avatar-sticker" style="background-color: @avatar.ColorHex">
+                                    <span class="avatar-emoji">@avatar.Emoji</span>
+                                    @if (!IsUnder13)
+                                    {
+                                        <span class="rank-badge">#@entry.Rank</span>
+                                    }
+                                </div>
+
+                                <div class="avatar-tag">
+                                    <span class="avatar-name" title="@entry.DisplayName">@entry.DisplayName</span>
+                                    <span class="avatar-stars">@entry.StarRating</span>
+                                    <span class="avatar-pts">🌻 @entry.WeeklyPoints pts</span>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <!-- Welcoming Garden Stepping Stone for Open Spots -->
+                            <div class="open-garden-step">
+                                <span class="step-flower-icon">@GetOpenStepFlower(rank)</span>
+                                <div class="open-step-tag">
+                                    <span class="open-step-title">@GetOpenStepTitle(rank)</span>
+                                </div>
+                            </div>
+                        }
                     </div>
                 }
             </div>
@@ -136,22 +245,492 @@
         </div>
     }
 
-    <!-- Beat Your Own Best Panel -->
+    <!-- Celebratory Personal Best Panel -->
     <div class="personal-best-footer">
         <span class="pb-icon">🏆</span>
         <div class="pb-text">
             <span>Personal Best Week: <strong>@PersonalBest pts</strong></span>
             @if (GrowthPercentage > 0)
             {
-                <span class="growth-pill">🌱 +@GrowthPercentage% from last week!</span>
+                <span class="growth-pill">🌱 +@GrowthPercentage% growth from last week!</span>
             }
             else
             {
-                <span class="growth-pill">🌼 Growing stronger every day!</span>
+                <span class="growth-pill">🌼 Growing stronger with every play!</span>
             }
         </div>
     </div>
 </div>
+
+<style>
+    .league-board-container {
+        background: #FFFDF7;
+        border: 4px solid #2B2D42;
+        border-radius: 28px;
+        padding: 1.5rem;
+        box-shadow: 0 8px 0 #2B2D42;
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        box-sizing: border-box;
+    }
+
+    .league-board-header {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .theme-title-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .league-badge-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: #FFD166;
+        border: 2.5px solid #2B2D42;
+        border-radius: 9999px;
+        padding: 0.4rem 1rem;
+        font-family: inherit;
+        font-weight: 900;
+        font-size: 1.2rem;
+        color: #2B2D42;
+        box-shadow: 0 3px 0 #2B2D42;
+    }
+
+    .league-week-pill {
+        font-size: 0.88rem;
+        font-weight: 800;
+        color: #475569;
+        background: #F1F5F9;
+        border: 2px solid #CBD5E1;
+        border-radius: 12px;
+        padding: 0.3rem 0.75rem;
+    }
+
+    .league-timer-bar-wrap {
+        background: #F8FAFC;
+        border: 2px solid #2B2D42;
+        border-radius: 16px;
+        padding: 0.75rem 1rem;
+        box-shadow: 0 2px 0 #2B2D42;
+    }
+
+    .league-timer-label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.88rem;
+        font-weight: 800;
+        margin-bottom: 0.35rem;
+        color: #334155;
+    }
+
+    .calm-progress-track {
+        height: 12px;
+        background: #E2E8F0;
+        border: 2px solid #2B2D42;
+        border-radius: 6px;
+        overflow: hidden;
+    }
+
+    .calm-progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #38BDF8, #FBBF24);
+        border-radius: 4px;
+        transition: width 0.3s ease;
+    }
+
+    .class-coop-goal-bar {
+        background: #E0F2FE;
+        border: 2px solid #0284C7;
+        border-radius: 16px;
+        padding: 0.75rem 1rem;
+    }
+
+    .coop-label {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.88rem;
+        font-weight: 800;
+        color: #0369A1;
+        margin-bottom: 0.35rem;
+    }
+
+    .coop-track {
+        height: 12px;
+        background: #BAE6FD;
+        border: 2px solid #0284C7;
+        border-radius: 6px;
+        overflow: hidden;
+    }
+
+    .coop-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #38BDF8, #16A34A);
+        border-radius: 4px;
+    }
+
+    .offline-note-banner {
+        background: #FEF3C7;
+        border: 2px solid #D97706;
+        border-radius: 14px;
+        padding: 0.5rem 0.85rem;
+        font-size: 0.85rem;
+        font-weight: 800;
+        color: #92400E;
+    }
+
+    /* View Switcher */
+    .view-mode-toggle {
+        display: flex;
+        gap: 0.5rem;
+        justify-content: center;
+        margin: 0.25rem 0;
+    }
+
+    .toggle-btn {
+        background: #FFFFFF;
+        border: 2.5px solid #2B2D42;
+        border-radius: 9999px;
+        padding: 0.45rem 1.15rem;
+        font-family: inherit;
+        font-weight: 900;
+        font-size: 0.92rem;
+        color: #475569;
+        cursor: pointer;
+        box-shadow: 0 3px 0 #2B2D42;
+        transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .toggle-btn.active {
+        background: #FFC93C !important;
+        color: #2B2D42 !important;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 0 #2B2D42;
+    }
+
+    /* Botanical Garden Hill Arena */
+    .garden-hill-arena {
+        position: relative;
+        width: 100%;
+        min-height: 320px;
+        border: 3.5px solid #2B2D42;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 4px 0 #2B2D42;
+        display: flex;
+        align-items: flex-end;
+    }
+
+    .hill-svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+    }
+
+    .hill-podiums-container {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        justify-content: space-around;
+        align-items: flex-end;
+        width: 100%;
+        padding: 0 0.5rem 1.5rem 0.5rem;
+        box-sizing: border-box;
+    }
+
+    .podium-tier {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        flex: 1;
+        max-width: 130px;
+    }
+
+    /* Vertical tier offsets mirroring the hill slopes */
+    .tier-pos-1 { transform: translateY(-75px); } /* Summit / Peak (1st) */
+    .tier-pos-2 { transform: translateY(-40px); } /* Left flank (2nd) */
+    .tier-pos-3 { transform: translateY(-40px); } /* Right flank (3rd) */
+    .tier-pos-4 { transform: translateY(-10px); } /* Lower left (4th) */
+    .tier-pos-5 { transform: translateY(-10px); } /* Lower right (5th) */
+
+    .hill-avatar-node {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+    }
+
+    .you-indicator-pill {
+        background: #F59E0B;
+        color: #FFFFFF;
+        font-size: 0.72rem;
+        font-weight: 900;
+        border: 1.5px solid #2B2D42;
+        border-radius: 9999px;
+        padding: 0.1rem 0.5rem;
+        margin-bottom: 2px;
+        box-shadow: 0 2px 0 #2B2D42;
+    }
+
+    .champion-crown {
+        font-size: 1.25rem;
+        margin-bottom: -4px;
+        filter: drop-shadow(0 2px 0 #2B2D42);
+        animation: crownFloat 2s infinite ease-in-out;
+    }
+
+    @@keyframes crownFloat {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-3px); }
+    }
+
+    .avatar-sticker {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        border: 3.5px solid #2B2D42;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        box-shadow: 0 4px 0 #2B2D42;
+    }
+
+    .hill-avatar-node.is-user .avatar-sticker {
+        box-shadow: 0 0 0 4px #F59E0B, 0 6px 0 #2B2D42;
+        animation: userNodeBounce 2s infinite ease-in-out;
+    }
+
+    @@keyframes userNodeBounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-5px); }
+    }
+
+    .avatar-emoji {
+        font-size: 2.2rem;
+    }
+
+    .rank-badge {
+        position: absolute;
+        top: -6px;
+        right: -6px;
+        background: #FFD166;
+        border: 2px solid #2B2D42;
+        border-radius: 9999px;
+        font-size: 0.72rem;
+        font-weight: 900;
+        padding: 1px 6px;
+        box-shadow: 0 1px 0 #2B2D42;
+    }
+
+    .avatar-tag {
+        background: #FFFDF7;
+        border: 2.5px solid #2B2D42;
+        border-radius: 14px;
+        padding: 0.35rem 0.55rem;
+        margin-top: 0.35rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        box-shadow: 0 3px 0 #2B2D42;
+        width: 100%;
+        max-width: 125px;
+        box-sizing: border-box;
+    }
+
+    .avatar-name {
+        font-size: 0.82rem;
+        font-weight: 900;
+        color: #2B2D42;
+        white-space: normal;
+        word-break: break-word;
+        line-height: 1.2;
+        text-align: center;
+    }
+
+    .avatar-stars {
+        font-size: 0.72rem;
+        margin-top: 1px;
+    }
+
+    .avatar-pts {
+        font-size: 0.78rem;
+        font-weight: 900;
+        color: #0284C7;
+        background: #E0F2FE;
+        border-radius: 6px;
+        padding: 0.1rem 0.35rem;
+        margin-top: 2px;
+    }
+
+    /* Open Garden Step - friendly placeholder when room has fewer than 5 members */
+    .open-garden-step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        opacity: 0.85;
+    }
+
+    .step-flower-icon {
+        font-size: 1.8rem;
+    }
+
+    .open-step-tag {
+        background: rgba(255, 253, 247, 0.9);
+        border: 2px dashed #64748B;
+        border-radius: 12px;
+        padding: 0.25rem 0.45rem;
+        margin-top: 0.25rem;
+        max-width: 105px;
+    }
+
+    .open-step-title {
+        font-size: 0.72rem;
+        font-weight: 800;
+        color: #64748B;
+        display: block;
+        line-height: 1.2;
+    }
+
+    /* Accessible List View */
+    .league-list-view {
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+    }
+
+    .league-list-row {
+        background: #F8FAFC;
+        border: 2.5px solid #2B2D42;
+        border-radius: 18px;
+        padding: 0.75rem 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        box-shadow: 0 3px 0 #2B2D42;
+        transition: transform 0.1s ease;
+    }
+
+    .league-list-row.is-user {
+        background: #FFFBEB;
+        border-color: #F59E0B;
+        box-shadow: 0 3px 0 #F59E0B;
+    }
+
+    .list-avatar-col {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        border: 2.5px solid #2B2D42;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.6rem;
+    }
+
+    .list-info-col {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+    }
+
+    .list-name {
+        font-size: 1rem;
+        font-weight: 900;
+        color: #2B2D42;
+    }
+
+    .list-stars {
+        font-size: 0.8rem;
+    }
+
+    .list-score-col {
+        font-size: 0.95rem;
+        color: #0369A1;
+        font-weight: 900;
+    }
+
+    /* Current User Highlight */
+    .my-league-spot-card {
+        background: #EFF6FF;
+        border: 2.5px solid #3B82F6;
+        border-radius: 18px;
+        padding: 0.85rem 1.15rem;
+        box-shadow: 0 3px 0 #3B82F6;
+    }
+
+    .spot-title {
+        font-size: 0.85rem;
+        font-weight: 900;
+        color: #1D4ED8;
+        margin-bottom: 0.35rem;
+    }
+
+    .spot-details {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+    }
+
+    .spot-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: 2px solid #2B2D42;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .spot-text {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Personal Best Footer */
+    .personal-best-footer {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        background: #FEF3C7;
+        border: 2.5px solid #F59E0B;
+        border-radius: 18px;
+        padding: 0.85rem 1.15rem;
+        box-shadow: 0 3px 0 #F59E0B;
+    }
+
+    .pb-icon {
+        font-size: 1.85rem;
+    }
+
+    .pb-text {
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+        font-size: 0.92rem;
+        color: #78350F;
+        font-weight: 800;
+    }
+
+    .growth-pill {
+        font-size: 0.82rem;
+        font-weight: 900;
+        color: #059669;
+    }
+</style>
 
 @code {
     [Parameter] public LeagueRoomSummary Summary { get; set; } = new();
@@ -160,4 +739,25 @@
     [Parameter] public int GrowthPercentage { get; set; } = 0;
 
     private bool isListView = false;
+
+    // Podium column ordering from left to right: [Rank 4, Rank 2, Rank 1 (Summit), Rank 3, Rank 5]
+    private static readonly int[] PodiumColumnRanks = new int[] { 4, 2, 1, 3, 5 };
+
+    private static string GetOpenStepFlower(int pos) => pos switch
+    {
+        2 => "🌷",
+        3 => "🌼",
+        4 => "☘️",
+        5 => "🌻",
+        _ => "🌱"
+    };
+
+    private static string GetOpenStepTitle(int pos) => pos switch
+    {
+        2 => "Family Spot",
+        3 => "Friend Spot",
+        4 => "Class Spot",
+        5 => "Explorer Spot",
+        _ => "Garden Spot"
+    };
 }

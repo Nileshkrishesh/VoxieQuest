@@ -2,33 +2,33 @@
 
 <div class="weekly-growth-chart-wrap" role="region" aria-label="8-Week Points Growth Chart">
     <div class="chart-header">
-        <h4 class="chart-title">📈 Your 8-Week Garden Growth</h4>
-        <span class="chart-subtitle">Effort and consistency over time</span>
+        <div class="chart-title-row">
+            <span class="chart-header-icon">📈</span>
+            <div>
+                <h4 class="chart-title">Your 8-Week Garden Growth</h4>
+                <span class="chart-subtitle">Effort and consistency over time • Watch your botanical garden bloom across weeks!</span>
+            </div>
+        </div>
     </div>
 
-    @if (PointsHistory == null || PointsHistory.Count == 0)
+    @if (PointsHistory != null && PointsHistory.Count > 1)
     {
-        <div class="empty-chart-note">
-            <span>🌱 Play rounds this week to plant your first weekly score flower!</span>
-        </div>
-    }
-    else
-    {
+        <!-- Interactive Multi-Week Trendline Graph -->
         <div class="chart-svg-container">
-            <svg class="growth-svg" viewBox="0 0 540 220" role="img" aria-label="Weekly points graph">
+            <svg class="growth-svg" viewBox="0 0 540 200" role="img" aria-label="Weekly points graph">
                 <!-- Soft dotted grid lines -->
                 <line x1="50" y1="30" x2="510" y2="30" stroke="#CBD5E1" stroke-dasharray="4,4" stroke-width="1.5" />
-                <line x1="50" y1="80" x2="510" y2="80" stroke="#CBD5E1" stroke-dasharray="4,4" stroke-width="1.5" />
-                <line x1="50" y1="130" x2="510" y2="130" stroke="#CBD5E1" stroke-dasharray="4,4" stroke-width="1.5" />
-                <line x1="50" y1="180" x2="510" y2="180" stroke="#1E2A4A" stroke-width="2" />
+                <line x1="50" y1="75" x2="510" y2="75" stroke="#CBD5E1" stroke-dasharray="4,4" stroke-width="1.5" />
+                <line x1="50" y1="120" x2="510" y2="120" stroke="#CBD5E1" stroke-dasharray="4,4" stroke-width="1.5" />
+                <line x1="50" y1="165" x2="510" y2="165" stroke="#2B2D42" stroke-width="2.5" />
 
                 <!-- Y Axis labels -->
                 <text x="35" y="34" class="axis-text">150</text>
-                <text x="35" y="84" class="axis-text">100</text>
-                <text x="35" y="134" class="axis-text">50</text>
-                <text x="35" y="184" class="axis-text">0</text>
+                <text x="35" y="79" class="axis-text">100</text>
+                <text x="35" y="124" class="axis-text">50</text>
+                <text x="35" y="169" class="axis-text">0</text>
 
-                <!-- Chart Polygon / Bars -->
+                <!-- Chart Polygon / Line -->
                 @{
                     var historyList = PointsHistory.TakeLast(8).ToList();
                     int count = historyList.Count;
@@ -39,9 +39,8 @@
                     {
                         var kvp = historyList[i];
                         double x = 60 + (i * stepX);
-                        // Scale 0-150 points to Y: 180 down to 30
                         double normalized = Math.Clamp(kvp.Value / 150.0, 0.0, 1.0);
-                        double y = 180 - (normalized * 150);
+                        double y = 165 - (normalized * 135);
                         string weekShort = kvp.Key.Contains("-W") ? "W" + kvp.Key.Split("-W")[1] : kvp.Key;
                         pointsList.Add((x, y, kvp.Value, weekShort));
                     }
@@ -49,35 +48,354 @@
 
                 @if (pointsList.Count > 1)
                 {
-                    <!-- Area under curve -->
-                    <path d="@GetAreaPath(pointsList)" fill="url(#gardenGrad)" opacity="0.4" />
-                    <!-- Connecting line -->
-                    <path d="@GetLinePath(pointsList)" fill="none" stroke="#4D96FF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="@GetAreaPath(pointsList)" fill="url(#gardenGrad)" opacity="0.35" />
+                    <path d="@GetLinePath(pointsList)" fill="none" stroke="#0284C7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
                 }
 
-                <!-- Data point stickers -->
                 @foreach (var pt in pointsList)
                 {
-                    <circle cx="@pt.X" cy="@pt.Y" r="7" fill="#FFD166" stroke="#1E2A4A" stroke-width="3" />
+                    <circle cx="@pt.X" cy="@pt.Y" r="8" fill="#FFC93C" stroke="#2B2D42" stroke-width="3" />
+                    <circle cx="@pt.X" cy="@pt.Y" r="3" fill="#FFFFFF" />
                     <g>
-                        <text x="@pt.X" y="@(pt.Y - 12)" class="point-val" text-anchor="middle">@pt.Pts</text>
-                        <text x="@pt.X" y="202" class="axis-x-text" text-anchor="middle">@pt.Label</text>
+                        <text x="@pt.X" y="@(pt.Y - 14)" class="point-val" text-anchor="middle">@pt.Pts</text>
+                        <text x="@pt.X" y="188" class="axis-x-text" text-anchor="middle">@pt.Label</text>
                     </g>
                 }
 
                 <defs>
                     <linearGradient id="gardenGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="#4D96FF" />
-                        <stop offset="100%" stop-color="#C8E6C9" />
+                        <stop offset="0%" stop-color="#38BDF8" />
+                        <stop offset="100%" stop-color="#BBF7D0" />
                     </linearGradient>
                 </defs>
             </svg>
         </div>
     }
+
+    <!-- Whimsical Botanical 8-Week Flower Pots Shelf -->
+    <div class="garden-pots-shelf-container">
+        <div class="shelf-tagline-row">
+            <span class="shelf-tagline-badge">🪴 Weekly Flower Pots Shelf</span>
+            <span class="shelf-tagline-sub">Each week of learning blooms its own special flower!</span>
+        </div>
+
+        <div class="pots-grid">
+            @{
+                var pastList = PointsHistory?.TakeLast(8).ToList() ?? new();
+                int pastCount = pastList.Count;
+
+                for (int w = 1; w <= 8; w++)
+                {
+                    bool isPast = w <= pastCount;
+                    bool isCurrent = w == pastCount + 1 || (pastCount == 0 && w == 1);
+                    int weekPts = 0;
+                    string weekLabel = $"Week {w}";
+
+                    if (isPast)
+                    {
+                        var kvp = pastList[w - 1];
+                        weekPts = kvp.Value;
+                        weekLabel = kvp.Key.Contains("-W") ? "W" + kvp.Key.Split("-W")[1] : $"W{w}";
+                    }
+                    else if (isCurrent)
+                    {
+                        weekPts = CurrentWeekPoints;
+                        weekLabel = !string.IsNullOrEmpty(CurrentWeekId) && CurrentWeekId.Contains("-W") 
+                            ? "W" + CurrentWeekId.Split("-W")[1] 
+                            : $"W{w}";
+                    }
+
+                    <div class="flower-pot-card @(isCurrent ? "pot-current" : isPast ? "pot-bloomed" : "pot-sleeping")">
+                        <div class="pot-stage-bubble">
+                            @if (isPast)
+                            {
+                                <span class="pot-flower-emoji">@GetFlowerEmoji(weekPts)</span>
+                            }
+                            else if (isCurrent)
+                            {
+                                <span class="pot-flower-emoji pot-sprout-pulse">🌱</span>
+                            }
+                            else
+                            {
+                                <span class="pot-flower-emoji pot-seed-dim">🌰</span>
+                            }
+                        </div>
+
+                        <div class="pot-plant-base">
+                            <span class="pot-terracotta">🪴</span>
+                        </div>
+
+                        <div class="pot-info">
+                            <strong class="pot-week-num">@weekLabel</strong>
+                            @if (isPast)
+                            {
+                                <span class="pot-score-badge badge-past">@weekPts pts</span>
+                            }
+                            else if (isCurrent)
+                            {
+                                <span class="pot-score-badge badge-active">@(weekPts > 0 ? $"{weekPts} pts" : "Growing!")</span>
+                            }
+                            else
+                            {
+                                <span class="pot-score-badge badge-future">Soon</span>
+                            }
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
 </div>
+
+<style>
+    .weekly-growth-chart-wrap {
+        background: #FFFDF7;
+        border: 4px solid #2B2D42;
+        border-radius: 24px;
+        padding: 1.35rem 1.5rem;
+        box-shadow: 0 8px 0 #2B2D42;
+        display: flex;
+        flex-direction: column;
+        gap: 1.15rem;
+        box-sizing: border-box;
+    }
+
+    .chart-header {
+        margin: 0;
+    }
+
+    .chart-title-row {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .chart-header-icon {
+        font-size: 2rem;
+        flex-shrink: 0;
+    }
+
+    .chart-title {
+        margin: 0;
+        font-size: 1.3rem;
+        font-weight: 900;
+        color: #2B2D42;
+    }
+
+    .chart-subtitle {
+        font-size: 0.88rem;
+        color: #64748B;
+        font-weight: 600;
+        display: block;
+        margin-top: 0.15rem;
+    }
+
+    .chart-svg-container {
+        width: 100%;
+        background: #F8FAFC;
+        border: 2.5px solid #2B2D42;
+        border-radius: 18px;
+        padding: 0.5rem;
+        box-sizing: border-box;
+        overflow-x: auto;
+    }
+
+    .growth-svg {
+        width: 100%;
+        min-width: 440px;
+        height: auto;
+        display: block;
+    }
+
+    .axis-text {
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 800;
+        fill: #64748B;
+    }
+
+    .axis-x-text {
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 900;
+        fill: #2B2D42;
+    }
+
+    .point-val {
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 900;
+        fill: #0369A1;
+    }
+
+    /* Shelf Container */
+    .garden-pots-shelf-container {
+        background: linear-gradient(180deg, #FEFCE8 0%, #FFFBEB 100%);
+        border: 3px solid #2B2D42;
+        border-radius: 20px;
+        padding: 1.15rem;
+        box-shadow: 0 4px 0 #2B2D42;
+    }
+
+    .shelf-tagline-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 0.95rem;
+    }
+
+    .shelf-tagline-badge {
+        font-weight: 900;
+        font-size: 0.95rem;
+        color: #B45309;
+        background: #FEF3C7;
+        border: 2px solid #D97706;
+        border-radius: 10px;
+        padding: 0.25rem 0.65rem;
+    }
+
+    .shelf-tagline-sub {
+        font-size: 0.82rem;
+        color: #78350F;
+        font-weight: 700;
+    }
+
+    .pots-grid {
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        gap: 0.5rem;
+    }
+
+    @@media (max-width: 768px) {
+        .pots-grid {
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.65rem;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .pots-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    .flower-pot-card {
+        background: #FFFFFF;
+        border: 2.5px solid #2B2D42;
+        border-radius: 16px;
+        padding: 0.65rem 0.4rem;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.25rem;
+        box-shadow: 0 3px 0 #2B2D42;
+        transition: transform 0.15s ease;
+    }
+
+    .flower-pot-card:hover {
+        transform: translateY(-2px);
+    }
+
+    .pot-current {
+        background: #F0FDF4;
+        border-color: #16A34A;
+        box-shadow: 0 0 0 3px #86EFAC, 0 4px 0 #16A34A;
+    }
+
+    .pot-bloomed {
+        background: #FFFDF7;
+    }
+
+    .pot-sleeping {
+        background: #F8FAFC;
+        opacity: 0.75;
+    }
+
+    .pot-stage-bubble {
+        height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .pot-flower-emoji {
+        font-size: 1.85rem;
+    }
+
+    .pot-sprout-pulse {
+        animation: sproutWiggle 2.5s infinite ease-in-out;
+    }
+
+    @@keyframes sproutWiggle {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        25% { transform: translateY(-3px) rotate(-5deg); }
+        75% { transform: translateY(-3px) rotate(5deg); }
+    }
+
+    .pot-seed-dim {
+        filter: grayscale(0.5);
+    }
+
+    .pot-plant-base {
+        font-size: 1.4rem;
+        margin-top: -8px;
+    }
+
+    .pot-info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+        margin-top: 0.15rem;
+    }
+
+    .pot-week-num {
+        font-size: 0.78rem;
+        font-weight: 900;
+        color: #2B2D42;
+    }
+
+    .pot-score-badge {
+        font-size: 0.72rem;
+        font-weight: 800;
+        border-radius: 8px;
+        padding: 0.1rem 0.35rem;
+        white-space: nowrap;
+    }
+
+    .badge-past {
+        background: #E0F2FE;
+        color: #0369A1;
+        border: 1.5px solid #0284C7;
+    }
+
+    .badge-active {
+        background: #DCFCE7;
+        color: #15803D;
+        border: 1.5px solid #16A34A;
+    }
+
+    .badge-future {
+        background: #F1F5F9;
+        color: #94A3B8;
+        border: 1px dashed #CBD5E1;
+    }
+</style>
 
 @code {
     [Parameter] public Dictionary<string, int>? PointsHistory { get; set; }
+    [Parameter] public int CurrentWeekPoints { get; set; } = 0;
+    [Parameter] public string CurrentWeekId { get; set; } = string.Empty;
+
+    private static string GetFlowerEmoji(int points) => points switch
+    {
+        >= 150 => "🌻",
+        >= 100 => "🌷",
+        >= 50 => "🌼",
+        _ => "🌱"
+    };
 
     private string GetLinePath(List<(double X, double Y, int Pts, string Label)> pts)
     {
@@ -95,12 +413,12 @@
     {
         if (pts.Count == 0) return string.Empty;
         var sb = new System.Text.StringBuilder();
-        sb.Append($"M {pts[0].X:F1},180");
+        sb.Append($"M {pts[0].X:F1},165");
         foreach (var pt in pts)
         {
             sb.Append($" L {pt.X:F1},{pt.Y:F1}");
         }
-        sb.Append($" L {pts[^1].X:F1},180 Z");
+        sb.Append($" L {pts[^1].X:F1},165 Z");
         return sb.ToString();
     }
 }
