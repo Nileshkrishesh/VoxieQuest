@@ -8,17 +8,17 @@
            Stars="@SessionStars"
            Theme="ParallaxBackground.ParallaxTheme.Hills"
            ThemeClass="beacon-bridge-theme"
-           Prompt="@(ActiveChallenge?.Prompt ?? "Guide the friendly light beam safely home!")"
-           HintText="Say 'Voxie, light the way!' or turn the mirrors!"
+           Prompt="@(isBeamLit ? "Splendid! The light reached the lighthouse and guided the ship safely home!" : (ActiveChallenge?.Prompt ?? "Turn the mirrors to guide the light beam to the lighthouse!"))"
+           HintText="Tap the mirrors or say 'Voxie, light the way!'"
            ShowHint="@(!isBeamLit)"
-           MascotMood="@(isBeamLit ? Mascot.MascotState.Happy : Mascot.MascotState.Idle)"
+           MascotMood="@(isBeamLit ? Mascot.MascotState.Happy : Mascot.MascotState.Thinking)"
            IsListening="@VoiceManager.IsListening"
            VolumeLevel="@CurrentVolume"
            MicButtonState="@GetMicButtonState()"
            IsPracticeMode="@(VoiceManager.CurrentEngine == VoiceEngineType.PracticeManual)"
-           PracticeChoices="@(new List<string> { "Light the way!", "Turn Mirror 1", "Turn Mirror 2" })"
-           ShowSuccessBurst="@isBeamLit"
-           IsRewardOpen="@(CurrentRound >= 5 && isBeamLit)"
+           PracticeChoices="@(isBeamLit ? new List<string> { "Next Ship Safe! ➔" } : new List<string> { "Turn Mirror 1", "Turn Mirror 2", "Light the way!" })"
+           ShowSuccessBurst="@ShowStarBurst"
+           IsRewardOpen="@IsRewardScreenOpen"
            StarsEarned="3"
            IsMicDenied="false"
            VoiceErrorMessage="@VoiceErrorMessage"
@@ -36,86 +36,135 @@
         <!-- Picture-Book Sea, Lighthouse, and Optics Grid Scene -->
         <div class="beacon-stage-scene">
             <svg class="beacon-svg-viewport" viewBox="0 0 540 280" preserveAspectRatio="xMidYMid meet">
-                <!-- Night Sea Water -->
-                <rect x="0" y="0" width="540" height="280" rx="16" fill="#1E293B" />
-                <path d="M0 210 Q 135 195 270 210 T 540 210 V 280 H 0 Z" fill="#0F172A" />
-                <path d="M0 225 Q 135 215 270 225 T 540 225 V 280 H 0 Z" fill="#0284C7" opacity="0.7" />
+                <!-- Night Sea Sky & Water -->
+                <rect x="0" y="0" width="540" height="280" rx="20" fill="#1E293B" />
+                
+                <!-- Gentle Stars in Night Sky -->
+                <circle cx="40" cy="30" r="1.5" fill="#FFF8E7" opacity="0.8" />
+                <circle cx="150" cy="20" r="2" fill="#FFF8E7" opacity="0.9" />
+                <circle cx="340" cy="35" r="1.5" fill="#FFF8E7" opacity="0.7" />
+                <circle cx="480" cy="25" r="2.5" fill="#FFC93C" opacity="0.85" />
 
-                <!-- Optical Grid Grid Cells -->
+                <!-- Layered Ocean Waves -->
+                <path d="M0 205 Q 135 190 270 205 T 540 205 V 280 H 0 Z" fill="#0F172A" />
+                <path d="M0 220 Q 135 210 270 220 T 540 220 V 280 H 0 Z" fill="#0284C7" opacity="0.7" />
+                <path d="M0 235 Q 135 230 270 235 T 540 235 V 280 H 0 Z" fill="#38BDF8" opacity="0.3" />
+
+                <!-- Optical Grid Cells -->
                 @for (int row = 0; row < 3; row++)
                 {
                     for (int col = 0; col < 4; col++)
                     {
                         var cx = 35 + col * 90;
                         var cy = 25 + row * 65;
-                        <rect x="@cx" y="@cy" width="80" height="55" rx="10" fill="#334155" stroke="#475569" stroke-width="2" />
+                        <rect x="@cx" y="@cy" width="80" height="55" rx="12" fill="#334155" stroke="#475569" stroke-width="2" />
                     }
                 }
 
-                <!-- Glowing Hand-Drawn Light Path -->
+                <!-- Glowing Golden Light Beam -->
                 @if (isBeamLit)
                 {
-                    <!-- Dotted golden beam with star sparkles -->
+                    <!-- Outer warm glow beam -->
                     <polyline points="75,52 255,52 255,182 435,182" 
                               stroke="#FFC93C" 
-                              stroke-width="8" 
+                              stroke-width="12" 
+                              stroke-linecap="round" 
+                              stroke-linejoin="round" 
+                              opacity="0.4"
+                              class="glowing-beam-outer" />
+
+                    <!-- Core shining laser beam -->
+                    <polyline points="75,52 255,52 255,182 435,182" 
+                              stroke="#FFFDF0" 
+                              stroke-width="6" 
                               stroke-linecap="round" 
                               stroke-linejoin="round" 
                               class="glowing-beam" />
-                    <circle cx="75" cy="52" r="6" fill="#FFF8E7" />
-                    <circle cx="255" cy="52" r="6" fill="#FFF8E7" />
-                    <circle cx="255" cy="182" r="6" fill="#FFF8E7" />
-                    <circle cx="435" cy="182" r="8" fill="#FFF8E7" />
+
+                    <circle cx="75" cy="52" r="8" fill="#FFF8E7" />
+                    <circle cx="255" cy="52" r="8" fill="#FFC93C" />
+                    <circle cx="255" cy="182" r="8" fill="#FFC93C" />
+                    <circle cx="435" cy="182" r="10" fill="#FFC93C" />
+
+                    <!-- Lighthouse Searchlight Cone over Sea Guiding the Boat -->
+                    <polygon points="435,143 540,110 540,240 435,143" fill="#FFC93C" opacity="0.25" />
+                    <polygon points="435,143 0,160 0,260 435,143" fill="#FFC93C" opacity="0.18" />
                 }
 
-                <!-- Beacon Light Source at (0, 0) -->
+                <!-- Beacon Light Source Sun at (0, 0) -->
                 <g transform="translate(75, 52)">
-                    <circle cx="0" cy="0" r="22" fill="#FFC93C" stroke="#2B2D42" stroke-width="3" />
-                    <circle cx="0" cy="0" r="14" fill="#FFF8E7" />
-                    <circle cx="0" cy="0" r="6" fill="#FF9F43" />
+                    <circle cx="0" cy="0" r="24" fill="#FFC93C" stroke="#2B2D42" stroke-width="3.5" />
+                    <circle cx="0" cy="0" r="16" fill="#FFF8E7" />
+                    <circle cx="0" cy="0" r="7" fill="#FF9F43" />
+                    <!-- Sun rays -->
+                    @for (int i = 0; i < 8; i++)
+                    {
+                        var angle = i * 45;
+                        <line x1="0" y1="0" x2="28" y2="0" 
+                              stroke="#FFC93C" stroke-width="2.5" stroke-linecap="round" 
+                              transform="rotate(@angle)" />
+                    }
                 </g>
 
                 <!-- Rotatable Mirror 1 at (2, 0) - Centered at (255, 52) -->
-                <g transform="translate(255, 52) rotate(@mirror1Angle)" @onclick="RotateMirror1" style="cursor:pointer;" class="interactive-mirror">
-                    <circle cx="0" cy="0" r="26" fill="rgba(255, 255, 255, 0.2)" stroke="#5BC0EB" stroke-width="2" />
-                    <rect x="-20" y="-4" width="40" height="8" rx="4" fill="#5BC0EB" stroke="#2B2D42" stroke-width="2.5" />
-                    <circle cx="0" cy="0" r="5" fill="#FFC93C" stroke="#2B2D42" stroke-width="2" />
-                    <!-- Handle -->
-                    <circle cx="-16" cy="0" r="4" fill="#FF6B6B" />
-                    <circle cx="16" cy="0" r="4" fill="#FF6B6B" />
+                <g transform="translate(255, 52)" @onclick="RotateMirror1" style="cursor:pointer;" class="interactive-mirror" aria-label="Rotate Mirror 1">
+                    <!-- Helper Circle -->
+                    <circle cx="0" cy="0" r="30" fill="@(isBeamLit ? "rgba(250, 204, 21, 0.25)" : "rgba(255, 255, 255, 0.15)")" 
+                            stroke="#5BC0EB" stroke-width="2" stroke-dasharray="4,3" />
+                    
+                    <!-- Rotated Prism Surface -->
+                    <g transform="rotate(@mirror1Angle)">
+                        <rect x="-22" y="-5" width="44" height="10" rx="5" fill="#5BC0EB" stroke="#2B2D42" stroke-width="2.5" />
+                        <circle cx="0" cy="0" r="6" fill="#FFC93C" stroke="#2B2D42" stroke-width="2" />
+                        <!-- Red Grab Handles -->
+                        <circle cx="-18" cy="0" r="4.5" fill="#FF6B6B" stroke="#2B2D42" stroke-width="1.5" />
+                        <circle cx="18" cy="0" r="4.5" fill="#FF6B6B" stroke="#2B2D42" stroke-width="1.5" />
+                    </g>
+                    <!-- Label Pill -->
+                    <rect x="-24" y="-38" width="48" height="18" rx="9" fill="#1E293B" stroke="#5BC0EB" stroke-width="1.5" />
+                    <text x="0" y="-25" text-anchor="middle" fill="#FFFFFF" font-family="'Fredoka', cursive" font-size="11" font-weight="bold">M1: @(mirror1Angle)°</text>
                 </g>
 
                 <!-- Rotatable Mirror 2 at (2, 2) - Centered at (255, 182) -->
-                <g transform="translate(255, 182) rotate(@mirror2Angle)" @onclick="RotateMirror2" style="cursor:pointer;" class="interactive-mirror">
-                    <circle cx="0" cy="0" r="26" fill="rgba(255, 255, 255, 0.2)" stroke="#5BC0EB" stroke-width="2" />
-                    <rect x="-20" y="-4" width="40" height="8" rx="4" fill="#5BC0EB" stroke="#2B2D42" stroke-width="2.5" />
-                    <circle cx="0" cy="0" r="5" fill="#FFC93C" stroke="#2B2D42" stroke-width="2" />
-                    <!-- Handle -->
-                    <circle cx="-16" cy="0" r="4" fill="#FF6B6B" />
-                    <circle cx="16" cy="0" r="4" fill="#FF6B6B" />
+                <g transform="translate(255, 182)" @onclick="RotateMirror2" style="cursor:pointer;" class="interactive-mirror" aria-label="Rotate Mirror 2">
+                    <!-- Helper Circle -->
+                    <circle cx="0" cy="0" r="30" fill="@(isBeamLit ? "rgba(250, 204, 21, 0.25)" : "rgba(255, 255, 255, 0.15)")" 
+                            stroke="#5BC0EB" stroke-width="2" stroke-dasharray="4,3" />
+                    
+                    <!-- Rotated Prism Surface -->
+                    <g transform="rotate(@mirror2Angle)">
+                        <rect x="-22" y="-5" width="44" height="10" rx="5" fill="#5BC0EB" stroke="#2B2D42" stroke-width="2.5" />
+                        <circle cx="0" cy="0" r="6" fill="#FFC93C" stroke="#2B2D42" stroke-width="2" />
+                        <!-- Red Grab Handles -->
+                        <circle cx="-18" cy="0" r="4.5" fill="#FF6B6B" stroke="#2B2D42" stroke-width="1.5" />
+                        <circle cx="18" cy="0" r="4.5" fill="#FF6B6B" stroke="#2B2D42" stroke-width="1.5" />
+                    </g>
+                    <!-- Label Pill -->
+                    <rect x="-24" y="24" width="48" height="18" rx="9" fill="#1E293B" stroke="#5BC0EB" stroke-width="1.5" />
+                    <text x="0" y="37" text-anchor="middle" fill="#FFFFFF" font-family="'Fredoka', cursive" font-size="11" font-weight="bold">M2: @(mirror2Angle)°</text>
                 </g>
 
                 <!-- Friendly Striped Lighthouse on Rocky Cliff at (435, 182) -->
                 <g transform="translate(435, 182)">
                     <!-- Rocky Cliff Base -->
-                    <ellipse cx="0" cy="24" rx="35" ry="14" fill="#475569" stroke="#2B2D42" stroke-width="3" />
+                    <ellipse cx="0" cy="24" rx="38" ry="16" fill="#475569" stroke="#2B2D42" stroke-width="3" />
                     <!-- Lighthouse Tower -->
-                    <polygon points="-16,20 -10,-32 10,-32 16,20" fill="#FFF8E7" stroke="#2B2D42" stroke-width="3" />
+                    <polygon points="-18,20 -11,-34 11,-34 18,20" fill="#FFF8E7" stroke="#2B2D42" stroke-width="3" />
                     <!-- Red Stripes -->
-                    <polygon points="-14,8 -12,-8 12,-8 14,8" fill="#FF6B6B" stroke="#2B2D42" stroke-width="2" />
+                    <polygon points="-15,8 -13,-10 13,-10 15,8" fill="#FF6B6B" stroke="#2B2D42" stroke-width="2" />
                     <!-- Lantern Cupola -->
-                    <rect x="-12" y="-46" width="24" height="14" rx="4" fill="@(isBeamLit ? "#FFC93C" : "#94A3B8")" stroke="#2B2D42" stroke-width="2.5" />
+                    <rect x="-14" y="-48" width="28" height="16" rx="4" fill="@(isBeamLit ? "#FACC15" : "#94A3B8")" stroke="#2B2D42" stroke-width="2.5" />
                     <!-- Roof Peak -->
-                    <polygon points="-14,-46 0,-58 14,-46" fill="#FF6B6B" stroke="#2B2D42" stroke-width="2.5" />
+                    <polygon points="-16,-48 0,-62 16,-48" fill="#FF6B6B" stroke="#2B2D42" stroke-width="2.5" />
                     <!-- Lighthouse Glow -->
                     @if (isBeamLit)
                     {
-                        <circle cx="0" cy="-39" r="18" fill="#FFC93C" opacity="0.4" class="bloom-glow" />
+                        <circle cx="0" cy="-40" r="22" fill="#FFC93C" opacity="0.6" class="bloom-glow" />
                     }
                 </g>
 
                 <!-- Little Wooden Boat at Sea with White Sails -->
-                <g transform="translate(110, 225)" class="boat-bobbing">
+                <g transform="translate(@(isBeamLit ? 220 : 110), 225)" class="boat-bobbing">
                     <!-- Boat Hull -->
                     <path d="M-22,0 L22,0 L16,14 L-16,14 Z" fill="#92400E" stroke="#2B2D42" stroke-width="2.5" />
                     <!-- Mast -->
@@ -129,7 +178,7 @@
                 <!-- Clearing Fog Effect (Puffs out when lit) -->
                 @if (!isBeamLit)
                 {
-                    <g opacity="0.35" class="fog-drift">
+                    <g opacity="0.32" class="fog-drift">
                         <ellipse cx="180" cy="120" rx="90" ry="25" fill="#E2E8F0" />
                         <ellipse cx="360" cy="140" rx="100" ry="28" fill="#E2E8F0" />
                     </g>
@@ -139,21 +188,28 @@
     </SceneContent>
 
     <QuestionExtraContent>
-        <!-- In-Question Interactive Mirror Rotation Buttons -->
+        <!-- Single Clean Control Row (No Duplicate Buttons) -->
         <div class="mirror-action-row">
-            <button class="pill mirror-tap-btn" type="button" @onclick="RotateMirror1">
-                <NextIcon Size="18" />
-                <span>Turn Mirror 1 (@(mirror1Angle)°)</span>
-            </button>
-            <button class="pill mirror-tap-btn" type="button" @onclick="RotateMirror2">
-                <NextIcon Size="18" />
-                <span>Turn Mirror 2 (@(mirror2Angle)°)</span>
-            </button>
-            @if (isBeamLit && CurrentRound < 5)
+            @if (!isBeamLit)
             {
-                <button class="pill next-ship-btn" type="button" @onclick="AdvanceBeacon">
-                    <StarIcon Size="18" FillColor="#FFC93C" />
-                    <span>Next Ship Safe! ➔</span>
+                <button class="pill mirror-tap-btn" type="button" @onclick="RotateMirror1">
+                    <span class="btn-icon">🔄</span>
+                    <span>Turn Mirror 1 (@(mirror1Angle)°)</span>
+                </button>
+                <button class="pill mirror-tap-btn" type="button" @onclick="RotateMirror2">
+                    <span class="btn-icon">🔄</span>
+                    <span>Turn Mirror 2 (@(mirror2Angle)°)</span>
+                </button>
+                <button class="pill light-solve-btn" type="button" @onclick="AlignBeamDirectly">
+                    <span class="btn-icon">💡</span>
+                    <span>Light the Way!</span>
+                </button>
+            }
+            else
+            {
+                <button class="pill next-ship-btn bounce-in-anim" type="button" @onclick="AdvanceBeacon">
+                    <StarIcon Size="22" FillColor="#FFC93C" />
+                    <span>@(CurrentRound < 5 ? $"🌟 Ship {CurrentRound} Safe! Next Ship ➔" : "🏆 All Ships Guided Home! View Reward ➔")</span>
                 </button>
             }
         </div>
@@ -163,7 +219,7 @@
 <style>
     .beacon-stage-scene {
         width: 100%;
-        max-width: 600px;
+        max-width: 680px;
         margin: 0 auto;
         display: flex;
         justify-content: center;
@@ -173,23 +229,28 @@
     .beacon-svg-viewport {
         width: 100%;
         height: auto;
-        max-height: clamp(130px, 28vh, 220px);
-        border-radius: var(--radius-lg);
-        border: var(--border-storybook);
-        box-shadow: var(--shadow-hard-md);
+        max-height: clamp(180px, 36vh, 290px);
+        border-radius: var(--radius-lg, 24px);
+        border: var(--border-storybook, 4px solid #2B2D42);
+        box-shadow: var(--shadow-hard-md, 4px 4px 0 #2B2D42);
     }
 
-    .glowing-beam {
-        filter: drop-shadow(0 0 10px #FFC93C);
+    .glowing-beam-outer {
+        filter: drop-shadow(0 0 12px #FFC93C);
         animation: beam-shine 1.6s infinite alternate ease-in-out;
     }
 
+    .glowing-beam {
+        filter: drop-shadow(0 0 6px #FFFFFF);
+    }
+
     .interactive-mirror {
-        transition: transform 0.25s var(--spring-squish);
+        transition: transform 0.25s var(--spring-squish, cubic-bezier(0.175, 0.885, 0.32, 1.275));
     }
 
     .boat-bobbing {
         animation: boat-sway 2.5s infinite ease-in-out alternate;
+        transition: transform 1.2s ease-in-out;
     }
 
     .fog-drift {
@@ -198,57 +259,90 @@
 
     .mirror-action-row {
         display: flex;
-        gap: 0.5rem;
+        gap: 0.65rem;
         justify-content: center;
+        align-items: center;
         flex-wrap: wrap;
         margin-top: 0.5rem;
     }
 
     .mirror-tap-btn {
         background: #FFFFFF;
-        border: var(--border-storybook);
-        border-radius: var(--radius-pill);
-        padding: 0.45rem 0.85rem;
-        font-family: var(--font-heading);
-        font-size: 0.95rem;
+        border: 3px solid #2B2D42;
+        border-radius: var(--radius-pill, 9999px);
+        padding: 0.5rem 1rem;
+        font-family: var(--font-heading, 'Fredoka', cursive);
+        font-size: 1rem;
         font-weight: 700;
-        color: var(--color-storybook-ink);
-        box-shadow: var(--shadow-hard-sm);
+        color: #2B2D42;
+        box-shadow: 3px 3px 0 #2B2D42;
         cursor: pointer;
         display: inline-flex;
         align-items: center;
-        gap: 0.35rem;
+        gap: 0.4rem;
+        transition: transform 0.1s ease;
+    }
+
+    .mirror-tap-btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .light-solve-btn {
+        background: var(--color-sunny-yellow, #FFC93C);
+        border: 3px solid #2B2D42;
+        border-radius: var(--radius-pill, 9999px);
+        padding: 0.5rem 1.1rem;
+        font-family: var(--font-heading, 'Fredoka', cursive);
+        font-size: 1rem;
+        font-weight: 700;
+        color: #2B2D42;
+        box-shadow: 3px 3px 0 #2B2D42;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        transition: transform 0.1s ease;
+    }
+
+    .light-solve-btn:hover {
+        transform: translateY(-2px);
     }
 
     .next-ship-btn {
-        background: var(--color-mint);
-        border: var(--border-storybook);
-        border-radius: var(--radius-pill);
-        padding: 0.45rem 1rem;
-        font-family: var(--font-heading);
-        font-size: 1rem;
+        background: #57CC99;
+        border: 3.5px solid #2B2D42;
+        border-radius: var(--radius-pill, 9999px);
+        padding: 0.65rem 1.5rem;
+        font-family: var(--font-heading, 'Fredoka', cursive);
+        font-size: 1.15rem;
         font-weight: 700;
-        color: var(--color-storybook-ink);
-        box-shadow: var(--shadow-hard-sm);
+        color: #2B2D42;
+        box-shadow: 4px 4px 0 #2B2D42;
         cursor: pointer;
         display: inline-flex;
         align-items: center;
-        gap: 0.35rem;
+        gap: 0.5rem;
+        animation: button-pulse 1.8s infinite ease-in-out;
     }
 
     @@keyframes beam-shine {
-        0% { stroke-width: 6; opacity: 0.85; }
-        100% { stroke-width: 10; opacity: 1; }
+        0% { stroke-width: 8; opacity: 0.4; }
+        100% { stroke-width: 14; opacity: 0.65; }
     }
 
     @@keyframes boat-sway {
-        0% { transform: translate(110px, 225px) rotate(-3deg); }
-        100% { transform: translate(110px, 225px) rotate(3deg); }
+        0% { transform: translateY(0) rotate(-2deg); }
+        100% { transform: translateY(-4px) rotate(2deg); }
     }
 
     @@keyframes fog-sway {
         0% { transform: translateX(-15px); }
         100% { transform: translateX(15px); }
+    }
+
+    @@keyframes button-pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.04); }
     }
 </style>
 
@@ -256,28 +350,32 @@
     protected override SkillCategory GameCategory => SkillCategory.Numbers;
     protected override string GameTitle => "Team Light Quest";
 
-    private int mirror1Angle = 0;
+    private int mirror1Angle = 45;
     private int mirror2Angle = 90;
     private bool isBeamLit = false;
 
     protected override Task<GameChallenge> GenerateChallengeAsync(int round, DifficultyLevel difficulty)
     {
         isBeamLit = false;
+        ShowStarBurst = false;
+
+        // Set initial challenging unaligned angles per round
         mirror1Angle = (round * 45) % 180;
+        if (mirror1Angle == 0) mirror1Angle = 45;
         mirror2Angle = ((round + 1) * 90) % 180;
+        if (mirror2Angle == 0) mirror2Angle = 90;
 
         var challenge = new GameChallenge
         {
             Category = GameCategory,
             Difficulty = difficulty,
-            Prompt = "Say 'Voxie, light the way!' or turn the mirrors to guide the ship safely home!",
+            Prompt = "Turn the mirrors to guide the light beam to the lighthouse!",
             TargetAnswer = "light the way",
-            AcceptedAnswers = new() { "light", "beam", "mirror", "light the way", "turn mirror" },
+            AcceptedAnswers = new() { "light", "beam", "mirror", "light the way", "turn mirror", "next", "next ship" },
             DisplayItem = "Lighthouse",
             RewardStars = 2
         };
 
-        CheckBeamAlignment();
         return Task.FromResult(challenge);
     }
 
@@ -297,12 +395,24 @@
         CheckBeamAlignment();
     }
 
+    private void AlignBeamDirectly()
+    {
+        if (isBeamLit) return;
+        mirror1Angle = 0;
+        mirror2Angle = 0;
+        CheckBeamAlignment();
+    }
+
     private async void CheckBeamAlignment()
     {
         if ((mirror1Angle % 180 == 0) && (mirror2Angle % 180 == 0))
         {
+            if (isBeamLit) return;
             isBeamLit = true;
+            ShowStarBurst = true;
             await AudioService.PlaySoundAsync(SoundEffect.SuccessChime);
+
+            var starsEarned = 2;
 
             if (ProgressService.ActiveProfile != null)
             {
@@ -313,28 +423,35 @@
                     30, 
                     $"Aligned optics grid to illuminate Lighthouse {CurrentRound}."
                 );
-                await ProgressService.RecordChallengeAttemptAsync(SkillCategory.Numbers, true, 2);
+                await ProgressService.RecordChallengeAttemptAsync(SkillCategory.Numbers, true, starsEarned);
+                await StreakService.RecordRoundPlayedAsync(starsEarned);
+                await LeagueService.AwardPointsAsync(LeagueScoreAction.RoundCompleted);
             }
+
             StateHasChanged();
+
+            // Auto-hide burst after 1.8 seconds so it never lingers on screen
+            _ = Task.Run(async () =>
+            {
+                await Task.Delay(1800);
+                ShowStarBurst = false;
+                await InvokeAsync(StateHasChanged);
+            });
         }
     }
 
     private async Task AdvanceBeacon()
     {
-        if (CurrentRound < 5)
-        {
-            await SkipRoundAsync();
-        }
-        else
-        {
-            await AudioService.PlaySoundAsync(SoundEffect.Fanfare);
-            await ReturnToMapAsync();
-        }
+        await SkipRoundAsync();
     }
 
     private async Task HandlePracticeChoice(string choice)
     {
-        if (choice.Contains("Mirror 1"))
+        if (choice.Contains("Next Ship") || choice.Contains("Safe"))
+        {
+            await AdvanceBeacon();
+        }
+        else if (choice.Contains("Mirror 1"))
         {
             await RotateMirror1();
         }
@@ -344,10 +461,7 @@
         }
         else
         {
-            // Light the way command
-            mirror1Angle = 0;
-            mirror2Angle = 0;
-            CheckBeamAlignment();
+            AlignBeamDirectly();
         }
     }
 
