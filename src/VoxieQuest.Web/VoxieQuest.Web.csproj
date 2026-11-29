@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <BlazorFingerprintBlazorJs>false</BlazorFingerprintBlazorJs>
-    <BlazorEnableCompression>true</BlazorEnableCompression>
+    <BlazorEnableCompression>false</BlazorEnableCompression>
     <PublishTrimmed>true</PublishTrimmed>
     <TrimMode>partial</TrimMode>
     <RunAOTCompilation>false</RunAOTCompilation>

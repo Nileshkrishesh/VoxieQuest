@@ -54,3 +54,6 @@ Desktop.ini
 .Spotlight-V100
 .Trashes
 ~$*
+
+.vercel
+.env*

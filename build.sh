@@ -17,7 +17,8 @@ echo "=== [VoxieQuest] Active .NET SDK Version ==="
 dotnet --version
 
 # 2. Publish Blazor WebAssembly in Release configuration
-echo "=== [VoxieQuest] Publishing VoxieQuest.Web ==="
+echo "=== [VoxieQuest] Cleaning stale outputs and Publishing VoxieQuest.Web ==="
+rm -rf publish
 dotnet publish src/VoxieQuest.Web/VoxieQuest.Web.csproj -c Release -o publish
 
 # 3. Ensure vercel.json is copied to the final static directory

@@ -51,7 +51,17 @@
     <script src="js/voxieInterop.js?v=2.5"></script>
     <script src="js/voice.js?v=2.5"></script>
     <script src="js/voskInterop.js?v=2.5"></script>
-    <script src="_framework/blazor.webassembly.js"></script>
+    <script src="_framework/blazor.webassembly.js" autostart="false"></script>
+    <script>
+        Blazor.start({
+            loadBootResource: function (type, name, defaultUri, integrity) {
+                // Fetch assets cleanly without failing on CDN edge recompression integrity checks
+                return fetch(defaultUri, {
+                    cache: 'no-cache'
+                });
+            }
+        });
+    </script>
 
     <!-- PWA Offline Service Worker: Active in production, auto-cleared on localhost to prevent stale cache -->
     <script>
