@@ -64,17 +64,19 @@
                 <!-- Glowing Golden Light Beam -->
                 @if (isBeamLit)
                 {
-                    <!-- Outer warm glow beam -->
+                    <!-- Outer warm glow beam (fill none prevents black triangle) -->
                     <polyline points="75,52 255,52 255,182 435,182" 
+                              fill="none"
                               stroke="#FFC93C" 
-                              stroke-width="12" 
+                              stroke-width="14" 
                               stroke-linecap="round" 
                               stroke-linejoin="round" 
-                              opacity="0.4"
+                              opacity="0.45"
                               class="glowing-beam-outer" />
 
-                    <!-- Core shining laser beam -->
+                    <!-- Core shining laser beam (fill none prevents black triangle) -->
                     <polyline points="75,52 255,52 255,182 435,182" 
+                              fill="none"
                               stroke="#FFFDF0" 
                               stroke-width="6" 
                               stroke-linecap="round" 
@@ -88,7 +90,7 @@
 
                     <!-- Lighthouse Searchlight Cone over Sea Guiding the Boat -->
                     <polygon points="435,143 540,110 540,240 435,143" fill="#FFC93C" opacity="0.25" />
-                    <polygon points="435,143 0,160 0,260 435,143" fill="#FFC93C" opacity="0.18" />
+                    <polygon points="435,143 180,240 320,260 435,143" fill="#FFC93C" opacity="0.15" />
                 }
 
                 <!-- Beacon Light Source Sun at (0, 0) -->
@@ -360,10 +362,22 @@
         ShowStarBurst = false;
 
         // Set initial challenging unaligned angles per round
-        mirror1Angle = (round * 45) % 180;
-        if (mirror1Angle == 0) mirror1Angle = 45;
-        mirror2Angle = ((round + 1) * 90) % 180;
-        if (mirror2Angle == 0) mirror2Angle = 90;
+        mirror1Angle = round switch
+        {
+            1 => 45,
+            2 => 90,
+            3 => 135,
+            4 => 45,
+            _ => 135
+        };
+        mirror2Angle = round switch
+        {
+            1 => 90,
+            2 => 45,
+            3 => 90,
+            4 => 135,
+            _ => 90
+        };
 
         var challenge = new GameChallenge
         {
@@ -384,7 +398,7 @@
         if (isBeamLit) return;
         mirror1Angle = (mirror1Angle + 45) % 360;
         await AudioService.PlaySoundAsync(SoundEffect.Click);
-        CheckBeamAlignment();
+        await CheckBeamAlignment();
     }
 
     private async Task RotateMirror2()
@@ -392,18 +406,18 @@
         if (isBeamLit) return;
         mirror2Angle = (mirror2Angle + 45) % 360;
         await AudioService.PlaySoundAsync(SoundEffect.Click);
-        CheckBeamAlignment();
+        await CheckBeamAlignment();
     }
 
-    private void AlignBeamDirectly()
+    private async Task AlignBeamDirectly()
     {
         if (isBeamLit) return;
         mirror1Angle = 0;
         mirror2Angle = 0;
-        CheckBeamAlignment();
+        await CheckBeamAlignment();
     }
 
-    private async void CheckBeamAlignment()
+    private async Task CheckBeamAlignment()
     {
         if ((mirror1Angle % 180 == 0) && (mirror2Angle % 180 == 0))
         {
@@ -431,12 +445,9 @@
             StateHasChanged();
 
             // Auto-hide burst after 1.8 seconds so it never lingers on screen
-            _ = Task.Run(async () =>
-            {
-                await Task.Delay(1800);
-                ShowStarBurst = false;
-                await InvokeAsync(StateHasChanged);
-            });
+            await Task.Delay(1800);
+            ShowStarBurst = false;
+            StateHasChanged();
         }
     }
 
@@ -461,7 +472,7 @@
         }
         else
         {
-            AlignBeamDirectly();
+            await AlignBeamDirectly();
         }
     }
 

@@ -60,7 +60,8 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        justify-content: center;
+        justify-content: flex-start;
+        padding-top: clamp(60px, 14vh, 130px);
         pointer-events: none;
         z-index: 200;
     }
@@ -85,21 +86,17 @@
         background: var(--color-sunny-yellow);
         border: var(--border-storybook);
         border-radius: var(--radius-pill);
-        padding: 0.8rem 2rem;
+        padding: 0.75rem 1.75rem;
         box-shadow: var(--shadow-hard-lg);
-        pointer-events: auto;
-        transform: scale(1);
+        pointer-events: none;
+        animation: banner-burst-fade 2.2s ease-in-out forwards;
     }
 
     .joy-text {
         font-family: var(--font-heading);
-        font-size: clamp(1.4rem, 1.2rem + 0.6vw, 2rem);
+        font-size: clamp(1.3rem, 1.1rem + 0.5vw, 1.8rem);
         font-weight: 700;
         color: var(--color-storybook-ink);
-    }
-
-    .bounce-in-anim {
-        animation: banner-bounce-in 2.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
     }
 
     /* Supportive miss recovery (warm yellow/sky blue, never red) */
@@ -146,11 +143,11 @@
         animation: gentle-wiggle-box 0.6s ease-in-out;
     }
 
-    @@keyframes banner-bounce-in {
+    @@keyframes banner-burst-fade {
         0% { transform: scale(0.3) rotate(-8deg); opacity: 0; }
         18% { transform: scale(1.12) rotate(3deg); opacity: 1; }
         28% { transform: scale(1) rotate(0deg); opacity: 1; }
-        75% { transform: scale(1) rotate(0deg) translateY(0); opacity: 1; }
+        70% { transform: scale(1) rotate(0deg) translateY(0); opacity: 1; }
         100% { transform: scale(0.85) rotate(2deg) translateY(-36px); opacity: 0; }
     }
 
