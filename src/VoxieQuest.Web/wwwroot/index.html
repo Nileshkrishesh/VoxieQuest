@@ -94,7 +94,7 @@
             } else {
                 // In production (Vercel), register offline service worker
                 window.addEventListener('load', function () {
-                    navigator.serviceWorker.register('service-worker.js?v=2.6')
+                    navigator.serviceWorker.register('service-worker.js?v=2.8')
                         .then(function (reg) {
                             console.log('[VoxiePWA] Service Worker registered with scope:', reg.scope);
                         })

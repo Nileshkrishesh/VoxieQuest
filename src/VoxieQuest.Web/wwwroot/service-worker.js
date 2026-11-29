@@ -1,7 +1,7 @@
 // VOXIE QUEST - Offline Service Worker (PWA)
 // Enables offline play, caching of Blazor WebAssembly assets, and versioned updates
 
-const CACHE_NAME = 'voxie-quest-v2.5.0-all-games';
+const CACHE_NAME = 'voxie-quest-v2.8.0-live-updates';
 
 const PRECACHE_ASSETS = [
     './',
@@ -9,11 +9,11 @@ const PRECACHE_ASSETS = [
     'favicon.png',
     'icon-192.png',
     'manifest.json',
-    'css/app.css?v=2.5',
-    'css/storybook.css?v=2.5',
-    'js/voxieInterop.js?v=2.5',
-    'js/voice.js?v=2.5',
-    'js/voskInterop.js?v=2.5'
+    'css/app.css?v=2.8',
+    'css/storybook.css?v=2.8',
+    'js/voxieInterop.js?v=2.8',
+    'js/voice.js?v=2.8',
+    'js/voskInterop.js?v=2.8'
 ];
 
 // Install: Pre-cache application shell assets
@@ -80,15 +80,10 @@ self.addEventListener('fetch', event => {
         return;
     }
 
-    // 2. Framework & static assets -> Cache-First with network fallback & dynamic cache
+    // 2. Framework & static assets -> Network-First with cache fallback (always serves latest build when online)
     event.respondWith(
-        caches.match(request).then(cachedResponse => {
-            if (cachedResponse) {
-                return cachedResponse;
-            }
-
-            return fetch(request).then(networkResponse => {
-                // Cache valid same-origin responses (especially _framework/*.wasm and data/*.json)
+        fetch(request)
+            .then(networkResponse => {
                 if (networkResponse && networkResponse.status === 200 && url.origin === self.location.origin) {
                     const responseToCache = networkResponse.clone();
                     caches.open(CACHE_NAME).then(cache => {
@@ -96,7 +91,9 @@ self.addEventListener('fetch', event => {
                     });
                 }
                 return networkResponse;
-            });
-        })
+            })
+            .catch(() => {
+                return caches.match(request);
+            })
     );
 });
