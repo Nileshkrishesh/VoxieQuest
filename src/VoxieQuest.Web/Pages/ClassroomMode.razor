@@ -388,11 +388,11 @@
         }
     </div>
 
-    <!-- Nilesh Gupta Footer Tag -->
+    <!-- Team Credit Footer Tag -->
     <div class="footer-credit-wrap">
         <div class="nilesh-credit-pill">
             <span class="credit-star">⭐</span>
-            <span class="credit-text">Made by Nilesh Gupta</span>
+            <span class="credit-text">Made by Vivek Kumar, Nilesh Gupta &amp; Piyush Kumar</span>
             <span class="credit-star">⭐</span>
         </div>
     </div>
@@ -1393,7 +1393,7 @@
         margin: 0.25rem 0 0 0;
     }
 
-    /* Made by Nilesh Gupta Footer Credit */
+    /* Team Footer Credit */
     .footer-credit-wrap {
         display: flex;
         justify-content: center;
@@ -1402,6 +1402,8 @@
 
     .nilesh-credit-pill {
         display: inline-flex;
+        flex-wrap: wrap;
+        justify-content: center;
         align-items: center;
         gap: 0.5rem;
         background: #FFFFFF;
@@ -1411,8 +1413,11 @@
         box-shadow: 3px 3px 0 #2B2D42;
         font-family: var(--font-heading, 'Fredoka', cursive);
         font-weight: 700;
-        font-size: 1rem;
+        font-size: clamp(0.9rem, 2vw, 1rem);
         color: #2B2D42;
+        text-align: center;
+        max-width: 100%;
+        box-sizing: border-box;
     }
 
     .credit-star {

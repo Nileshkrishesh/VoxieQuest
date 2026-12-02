@@ -292,12 +292,12 @@ Voxie Quest was engineered in strict compliance with the **Children's Online Pri
 
 ## 👨‍💻 Project Credits & Mentorship
 
-- **Developed By:** **Nilesh Gupta**
+- **Developed By:** **Vivek Kumar**, **Nilesh Gupta**, and **Piyush Kumar**
 - **Under the Guidance of:** **Palvi Soni Ma'am**
 
 ---
 
 <p align="center">
   <strong>VOXIE QUEST</strong> • <em>Speak, Play, Learn!</em><br />
-  Made with ✨ by <strong>Nilesh Gupta</strong> under the mentorship of <strong>Palvi Soni Ma'am</strong>.
+  Made with ✨ by <strong>Vivek Kumar, Nilesh Gupta &amp; Piyush Kumar</strong> under the mentorship of <strong>Palvi Soni Ma'am</strong>.
 </p>
